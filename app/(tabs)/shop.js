@@ -1,9 +1,48 @@
-import { View, Text } from "react-native";
+import { useState } from "react";
+import { ScrollView, View, Text } from "react-native";
+import { useTicker } from "../../src/hooks/useTicker";
+import { useWallet } from "../../src/context/WalletContext";
+import { useAuth } from "../../src/context/AuthContext";
+import { COINS, ALL_MARKETS } from "../../src/data/coins";
+import CoinRow from "../../src/components/CoinRow";
+import TradeModal from "../../src/components/TradeModal";
+import GlossaryBar from "../../src/components/GlossaryBar";
+import theme from "../../src/theme";
 
-export default function ShopScreen() {
+export default function Shop() {
+  const { prices, rates, offline } = useTicker(ALL_MARKETS);
+  const { wallet, doBuy, doSell } = useWallet();
+  const { verifyPassword } = useAuth();
+  const [modal, setModal] = useState(null); // { coin, side }
+
+  async function onConfirm({ qty, password }) {
+    const ok = await verifyPassword(password);
+    if (!ok) return { ok: false, error: "비밀번호가 일치하지 않습니다" };
+    const price = prices[modal.coin.market];
+    return modal.side === "buy" ? doBuy(modal.coin.market, qty, price) : doSell(modal.coin.market, qty, price);
+  }
+
   return (
-    <View>
-      <Text>상점</Text>
+    <View style={{ flex: 1, backgroundColor: theme.colors.sky }}>
+      <ScrollView contentContainerStyle={{ padding: theme.spacing.md }}>
+        {offline ? <Text style={{ fontFamily: theme.font.regular, color: theme.colors.warn, marginBottom: 8 }}>오프라인 시세 (목업)</Text> : null}
+        {COINS.map((coin) => (
+          <CoinRow key={coin.market} coin={coin} price={prices[coin.market] || "0"} rate={rates[coin.market] || 0}
+            onBuy={() => setModal({ coin, side: "buy" })}
+            onSell={() => setModal({ coin, side: "sell" })} />
+        ))}
+        <GlossaryBar />
+      </ScrollView>
+      <TradeModal
+        visible={!!modal}
+        coin={modal?.coin}
+        side={modal?.side}
+        price={modal ? (prices[modal.coin.market] || "0") : "0"}
+        holdingQty={modal && wallet?.holdings[modal.coin.market]?.qty}
+        cashKRW={wallet?.cashKRW || "0"}
+        onClose={() => setModal(null)}
+        onConfirm={onConfirm}
+      />
     </View>
   );
 }

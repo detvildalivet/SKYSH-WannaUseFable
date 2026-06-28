@@ -1,8 +1,9 @@
-import { Text, View } from "react-native";
+import { Redirect } from "expo-router";
+import { useAuth } from "../src/context/AuthContext";
+import Loading from "../src/components/Loading";
+
 export default function Index() {
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>업비트 정원</Text>
-    </View>
-  );
+  const { ready, loggedIn } = useAuth();
+  if (!ready) return <Loading />;
+  return <Redirect href={loggedIn ? "/(tabs)/garden" : "/login"} />;
 }

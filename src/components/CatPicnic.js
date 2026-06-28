@@ -1,56 +1,21 @@
 import { useEffect, useRef } from "react";
-import { Animated, View } from "react-native";
+import { Animated } from "react-native";
 
-const CAT_POSITIONS = [0.2, 0.5, 0.8];
-const CAT_W = 16;
-const CAT_H = 12;
-
-export default function CatPicnic({ visible, railTop, sceneW, onDone }) {
+export default function CatPicnic({ width, railTop, sprite, onDone }) {
   const opacity = useRef(new Animated.Value(0)).current;
-
   useEffect(() => {
-    if (!visible) return;
-    opacity.setValue(0);
     Animated.sequence([
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 400,
-        useNativeDriver: true,
-      }),
-      Animated.delay(3000),
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 400,
-        useNativeDriver: true,
-      }),
+      Animated.timing(opacity, { toValue: 1, duration: 400, useNativeDriver: true }),
+      Animated.delay(3500),
+      Animated.timing(opacity, { toValue: 0, duration: 600, useNativeDriver: true }),
     ]).start(() => onDone && onDone());
-  }, [visible]);
-
+  }, []);
+  const cats = [0.2, 0.4, 0.6, 0.8];
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={{
-        position: "absolute",
-        left: 0,
-        top: 0,
-        width: sceneW,
-        height: railTop + 30,
-        opacity,
-      }}
-    >
-      {CAT_POSITIONS.map((p, i) => (
-        <View
-          key={i}
-          style={{
-            position: "absolute",
-            left: sceneW * p - CAT_W / 2,
-            top: railTop - CAT_H - 2,
-            width: CAT_W,
-            height: CAT_H,
-            borderRadius: 6,
-            backgroundColor: "#9CA3AF",
-          }}
-        />
+    <Animated.View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width, height: railTop + 30, opacity }}>
+      {cats.map((p, i) => (
+        <Animated.Image key={i} source={sprite}
+          style={{ position: "absolute", left: width * p - 16, top: railTop - 26, width: 32, height: 32 }} resizeMode="contain" />
       ))}
     </Animated.View>
   );

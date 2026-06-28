@@ -12,15 +12,20 @@ import CatPicnic from "../../src/components/CatPicnic";
 import BalloonWhale from "../../src/components/BalloonWhale";
 import theme from "../../src/theme";
 
+const mewSprite = COINS.find((c) => c.market === "KRW-MEW").sprite;
+
 export default function Garden() {
   const { width } = useWindowDimensions();
   const { prices, rates } = useTicker(ALL_MARKETS);
-  const { wallet, lastEvent } = useWallet();
-  const [eventVisible, setEventVisible] = useState(false);
+  const { wallet, lastEvent, clearEvent } = useWallet();
+  const [cat, setCat] = useState(false);
+  const [whale, setWhale] = useState(false);
 
   useEffect(() => {
     if (!lastEvent) return;
-    setEventVisible(true);
+    if (lastEvent.type === "small") setCat(true);
+    if (lastEvent.type === "whale") setWhale(true);
+    clearEvent();
   }, [lastEvent]);
 
   const sceneW = width - theme.spacing.md * 2;
@@ -57,22 +62,8 @@ export default function Garden() {
               railTop={railTop}
             />
           ))}
-          {lastEvent?.type === "small" && (
-            <CatPicnic
-              visible={eventVisible}
-              railTop={railTop}
-              sceneW={sceneW}
-              onDone={() => setEventVisible(false)}
-            />
-          )}
-          {lastEvent?.type === "whale" && (
-            <BalloonWhale
-              visible={eventVisible}
-              event={lastEvent}
-              sceneW={sceneW}
-              sceneH={sceneH}
-            />
-          )}
+          {cat && <CatPicnic width={sceneW} railTop={railTop} sprite={mewSprite} onDone={() => setCat(false)} />}
+          {whale && <BalloonWhale width={sceneW} onDone={() => setWhale(false)} />}
         </GardenScene>
       </View>
     </View>

@@ -1,97 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, View, Text } from "react-native";
-import { COINS } from "../data/coins";
 import theme from "../theme";
 
-const WHALE_W = 80;
-const WHALE_H = 50;
-const GIFT_W = 20;
-const GIFT_H = 20;
-
-export default function BalloonWhale({ visible, event, sceneW, sceneH }) {
-  const translateX = useRef(new Animated.Value(sceneW || 400)).current;
+export default function BalloonWhale({ width, onDone }) {
+  const x = useRef(new Animated.Value(-120)).current;
   const [popup, setPopup] = useState(false);
-
   useEffect(() => {
-    if (!visible || !sceneW) return;
-    translateX.setValue(sceneW);
-    setPopup(false);
-    Animated.timing(translateX, {
-      toValue: -100,
-      duration: 4000,
-      useNativeDriver: true,
-    }).start(() => setPopup(false));
-  }, [visible, sceneW]);
-
-  const coin = COINS.find((c) => c.market === event?.market);
-  const coinName = coin ? coin.name : (event?.market || "");
-
+    Animated.timing(x, { toValue: width + 120, duration: 7000, useNativeDriver: true }).start(() => onDone && onDone());
+  }, []);
   return (
-    <Animated.View
-      style={{
-        position: "absolute",
-        top: Math.round((sceneH || 200) * 0.15),
-        left: 0,
-        zIndex: 10,
-        transform: [{ translateX }],
-      }}
-    >
+    <Animated.View style={{ position: "absolute", top: 40, transform: [{ translateX: x }], zIndex: 7 }}>
       <Pressable onPress={() => setPopup((v) => !v)}>
-        {/* Whale body: large oval */}
-        <View
-          style={{
-            width: WHALE_W,
-            height: WHALE_H,
-            borderRadius: WHALE_H / 2,
-            backgroundColor: "#1565C0",
-          }}
-        />
-        {/* Gift box dangling below whale */}
-        <View
-          style={{
-            position: "absolute",
-            left: (WHALE_W - GIFT_W) / 2,
-            top: WHALE_H + 6,
-            width: GIFT_W,
-            height: GIFT_H,
-            backgroundColor: "#D97706",
-          }}
-        />
+        <View style={{ width: 90, height: 46 }}>
+          <View style={{ position: "absolute", left: 0, top: 8, width: 76, height: 34, borderRadius: 18, backgroundColor: "#7AA9D6" }} />
+          <View style={{ position: "absolute", left: 64, top: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: "#7AA9D6" }} />
+          <View style={{ position: "absolute", left: 8, top: 16, width: 8, height: 8, borderRadius: 4, backgroundColor: "#fff" }} />
+        </View>
       </Pressable>
       {popup && (
-        <View
-          style={{
-            position: "absolute",
-            top: WHALE_H + GIFT_H + 14,
-            left: -40,
-            backgroundColor: "rgba(255,255,255,0.96)",
-            borderRadius: theme.radius.md,
-            padding: theme.spacing.sm,
-            borderWidth: 1,
-            borderColor: theme.colors.upbitBlue,
-            width: 160,
-            zIndex: 20,
-          }}
-        >
-          <Text
-            style={{
-              fontFamily: theme.font.bold,
-              color: theme.colors.upbitBlue,
-              fontSize: 14,
-            }}
-          >
-            {coinName}
-          </Text>
-          <Text
-            style={{
-              fontFamily: theme.font.regular,
-              color: theme.colors.text,
-              fontSize: 12,
-              marginTop: 4,
-            }}
-          >
-            큰손이 나타났습니다!
-          </Text>
+        <View style={{ marginTop: 6, backgroundColor: "rgba(255,255,255,0.96)", borderRadius: theme.radius.md, padding: theme.spacing.md, borderWidth: 1, borderColor: theme.colors.upbitBlue, maxWidth: 200 }}>
+          <Text style={{ fontFamily: theme.font.bold, color: theme.colors.upbitBlue }}>대형 고래 출현</Text>
+          <Text style={{ fontFamily: theme.font.regular, color: theme.colors.text, marginTop: 4 }}>큰 거래가 정원을 지나가며 선물을 떨어뜨렸어요.</Text>
         </View>
       )}
     </Animated.View>

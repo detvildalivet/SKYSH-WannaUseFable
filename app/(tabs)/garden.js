@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { useTicker } from "../../src/hooks/useTicker";
 import { useWallet } from "../../src/context/WalletContext";
@@ -7,12 +8,20 @@ import GardenScene from "../../src/components/GardenScene";
 import Weather from "../../src/components/Weather";
 import GuideBlocks from "../../src/components/GuideBlocks";
 import Character from "../../src/components/Character";
+import CatPicnic from "../../src/components/CatPicnic";
+import BalloonWhale from "../../src/components/BalloonWhale";
 import theme from "../../src/theme";
 
 export default function Garden() {
   const { width } = useWindowDimensions();
   const { prices, rates } = useTicker(ALL_MARKETS);
-  const { wallet } = useWallet();
+  const { wallet, lastEvent } = useWallet();
+  const [eventVisible, setEventVisible] = useState(false);
+
+  useEffect(() => {
+    if (!lastEvent) return;
+    setEventVisible(true);
+  }, [lastEvent]);
 
   const sceneW = width - theme.spacing.md * 2;
   const sceneH = 420;
@@ -48,6 +57,22 @@ export default function Garden() {
               railTop={railTop}
             />
           ))}
+          {lastEvent?.type === "small" && (
+            <CatPicnic
+              visible={eventVisible}
+              railTop={railTop}
+              sceneW={sceneW}
+              onDone={() => setEventVisible(false)}
+            />
+          )}
+          {lastEvent?.type === "whale" && (
+            <BalloonWhale
+              visible={eventVisible}
+              event={lastEvent}
+              sceneW={sceneW}
+              sceneH={sceneH}
+            />
+          )}
         </GardenScene>
       </View>
     </View>

@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "업비트 정원",
+    "slug": "upbit-garden",
+    "scheme": "upbitgarden",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "assetBundlePatterns": ["**/*"],
+    "plugins": ["expo-router", "expo-font"],
+    "android": { "package": "com.skysh.upbitgarden" },
+    "ios": { "bundleIdentifier": "com.skysh.upbitgarden" }
+  }
+}

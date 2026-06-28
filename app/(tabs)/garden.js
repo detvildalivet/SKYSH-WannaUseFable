@@ -2,8 +2,9 @@ import { View, useWindowDimensions } from "react-native";
 import { useTicker } from "../../src/hooks/useTicker";
 import { useWallet } from "../../src/context/WalletContext";
 import { COINS, ALL_MARKETS } from "../../src/data/coins";
-import { marketMood } from "../../src/utils/market";
+import { marketMood, kimchiSign } from "../../src/utils/market";
 import GardenScene from "../../src/components/GardenScene";
+import Weather from "../../src/components/Weather";
 import GuideBlocks from "../../src/components/GuideBlocks";
 import Character from "../../src/components/Character";
 import theme from "../../src/theme";
@@ -24,6 +25,7 @@ export default function Garden() {
       Number(wallet.holdings[c.market].qty) > 0
   );
   const mood = marketMood(COINS.map((c) => rates[c.market] || 0));
+  const kimp = kimchiSign(rates["KRW-USDT"] || 0);
 
   return (
     <View
@@ -36,6 +38,7 @@ export default function Garden() {
       <View style={{ width: sceneW }}>
         <GardenScene height={sceneH} mood={mood}>
           <GuideBlocks />
+          <Weather mood={mood} kimp={kimp} size={{ width: sceneW, height: sceneH }} />
           {owned.map((coin) => (
             <Character
               key={coin.market}

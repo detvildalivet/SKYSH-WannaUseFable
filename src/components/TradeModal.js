@@ -9,12 +9,13 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
   const [qty, setQty] = useState("");
   const [pw, setPw] = useState("");
   const [err, setErr] = useState("");
-  if (!coin) return null;
 
   const total = useMemo(() => {
-    if (!qty || isNaN(Number(qty))) return "0";
+    if (!coin || !qty || isNaN(Number(qty))) return "0";
     return trunc(mul(qty, price), 0);
-  }, [qty, price]);
+  }, [coin, qty, price]);
+
+  if (!coin) return null;
 
   function onQtyChange(t) {
     // 부동소수점 왜곡 방지: 문자열 그대로 받고 마켓 dp로 절사만

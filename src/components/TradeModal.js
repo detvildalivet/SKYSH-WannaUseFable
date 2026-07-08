@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Modal, View, Text, TextInput, KeyboardAvoidingView, Platform } from "react-native";
 import { D, mul, trunc, cmp, gte } from "../utils/decimal";
-import { won } from "../utils/format";
+import { won, coinPrice } from "../utils/format";
 import PixelButton from "./PixelButton";
 import theme from "../theme";
 
@@ -55,7 +55,7 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
             {coin.name} {side === "buy" ? "매수" : "매도"}
           </Text>
           <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.sub, marginBottom: theme.spacing.md, includeFontPadding: false }}>
-            현재가 {won(price)} · {coin.nick}
+            현재가 {coinPrice(price)} · {coin.nick}
           </Text>
 
           <Text style={{ fontFamily: theme.font.pixel, fontSize: 13, marginBottom: 4, includeFontPadding: false }}>수량</Text>

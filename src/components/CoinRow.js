@@ -1,5 +1,5 @@
 import { View, Text, Image } from "react-native";
-import { won, pct } from "../utils/format";
+import { coinPrice, pct } from "../utils/format";
 import PixelFrame from "./PixelFrame";
 import PixelButton from "./PixelButton";
 import theme from "../theme";
@@ -15,7 +15,7 @@ export default function CoinRow({ coin, price, rate, onBuy, onSell }) {
           <Text style={{ fontFamily: theme.font.pixel, fontSize: 11, color: theme.colors.sub, marginLeft: 6, includeFontPadding: false }}>{coin.nick}</Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "baseline", marginTop: 3 }}>
-          <Text style={{ fontFamily: theme.font.regular, color: theme.colors.text }}>{won(price)}</Text>
+          <Text style={{ fontFamily: theme.font.regular, color: theme.colors.text }}>{coinPrice(price)}</Text>
           <Text style={{ fontFamily: theme.font.pixel, fontSize: 11, color: up ? theme.colors.up : theme.colors.down, marginLeft: 6, includeFontPadding: false }}>{pct(rate)}</Text>
         </View>
       </View>

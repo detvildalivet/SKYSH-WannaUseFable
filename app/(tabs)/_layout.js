@@ -7,9 +7,10 @@ function TabLabel({ label, focused }) {
   return (
     <Text
       style={{
-        fontFamily: focused ? theme.font.bold : theme.font.regular,
+        fontFamily: theme.font.pixel,
         color: focused ? theme.colors.upbitBlue : theme.colors.sub,
         fontSize: 12,
+        includeFontPadding: false,
       }}
     >
       {label}
@@ -22,9 +23,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerRight: () => <LogoutButton />,
-        headerTitleStyle: { fontFamily: theme.font.bold, color: theme.colors.upbitBlue },
-        headerStyle: { backgroundColor: "#fff" },
-        tabBarStyle: { backgroundColor: "#fff" },
+        headerTitleStyle: { fontFamily: theme.font.pixel, fontSize: 18, color: theme.colors.upbitBlue },
+        headerStyle: { backgroundColor: "#fff", borderBottomWidth: theme.pixel.border, borderBottomColor: theme.colors.ink },
+        tabBarStyle: { backgroundColor: "#fff", borderTopWidth: theme.pixel.border, borderTopColor: theme.colors.ink },
       }}
     >
       <Tabs.Screen

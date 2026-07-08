@@ -62,10 +62,11 @@ export default function Login() {
       >
         <Text
           style={{
-            fontFamily: theme.font.bold,
-            fontSize: 28,
+            fontFamily: theme.font.pixel,
+            fontSize: 30,
             color: theme.colors.upbitBlue,
-            marginBottom: theme.spacing.lg,
+            marginBottom: theme.spacing.md,
+            includeFontPadding: false,
           }}
         >
           업비트 정원

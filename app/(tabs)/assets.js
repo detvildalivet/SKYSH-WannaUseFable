@@ -5,24 +5,16 @@ import { totalAssets, limitUsage, holdingRatios } from "../../src/utils/wallet";
 import { ALL_MARKETS } from "../../src/data/coins";
 import { won } from "../../src/utils/format";
 import RatioBar from "../../src/components/RatioBar";
+import PixelFrame from "../../src/components/PixelFrame";
 import theme from "../../src/theme";
 
 const PALETTE = ["#E03E3E", "#1565C0", "#7BBF53", "#D97706", "#093687", "#8B5CF6", "#999999"];
 
 function Card({ children }) {
   return (
-    <View
-      style={{
-        backgroundColor: "#fff",
-        borderRadius: theme.radius.lg,
-        padding: theme.spacing.lg,
-        marginBottom: theme.spacing.md,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-      }}
-    >
+    <PixelFrame style={{ padding: theme.spacing.lg, marginBottom: theme.spacing.md }}>
       {children}
-    </View>
+    </PixelFrame>
   );
 }
 
@@ -49,7 +41,7 @@ export default function Assets() {
             marginBottom: theme.spacing.md,
           }}
         >
-          <Text style={{ fontFamily: theme.font.bold, color: theme.colors.sub }}>투자 한도</Text>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: 13, color: theme.colors.sub, includeFontPadding: false }}>투자 한도</Text>
           <Text style={{ fontFamily: theme.font.bold, color: theme.colors.text }}>
             {won(wallet.initialLimit)}
           </Text>
@@ -61,10 +53,10 @@ export default function Assets() {
             marginBottom: 6,
           }}
         >
-          <Text style={{ fontFamily: theme.font.regular, color: theme.colors.sub }}>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.sub, includeFontPadding: false }}>
             한도 사용률
           </Text>
-          <Text style={{ fontFamily: theme.font.bold, color: theme.colors.upbitBlue }}>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: 13, color: theme.colors.upbitBlue, includeFontPadding: false }}>
             {Math.round(usage * 100)}%
           </Text>
         </View>
@@ -73,26 +65,13 @@ export default function Assets() {
 
       {/* 블록 ②: 가용현금(위 작게, sub 색) + 총자산(아래 볼드 large) — 한 카드에 통합 */}
       <Card>
-        <Text
-          style={{
-            fontFamily: theme.font.regular,
-            color: theme.colors.sub,
-            fontSize: 13,
-          }}
-        >
-          가용현금{"  "}
-          {won(wallet.cashKRW)}
+        <Text style={{ color: theme.colors.sub, fontSize: 13 }}>
+          <Text style={{ fontFamily: theme.font.pixel, includeFontPadding: false }}>가용현금  </Text>
+          <Text style={{ fontFamily: theme.font.regular }}>{won(wallet.cashKRW)}</Text>
         </Text>
-        <Text
-          style={{
-            fontFamily: theme.font.bold,
-            color: theme.colors.text,
-            fontSize: 26,
-            marginTop: 4,
-          }}
-        >
-          총 자산{"  "}
-          {won(total)}
+        <Text style={{ marginTop: 4 }}>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: 15, color: theme.colors.sub, includeFontPadding: false }}>총 자산  </Text>
+          <Text style={{ fontFamily: theme.font.bold, fontSize: 26, color: theme.colors.text }}>{won(total)}</Text>
         </Text>
       </Card>
 
@@ -100,9 +79,11 @@ export default function Assets() {
       <Card>
         <Text
           style={{
-            fontFamily: theme.font.bold,
+            fontFamily: theme.font.pixel,
+            fontSize: 14,
             color: theme.colors.text,
             marginBottom: theme.spacing.md,
+            includeFontPadding: false,
           }}
         >
           보유 비중
@@ -110,8 +91,10 @@ export default function Assets() {
         <View
           style={{
             flexDirection: "row",
-            height: 16,
-            borderRadius: 8,
+            height: 18,
+            borderWidth: 2,
+            borderColor: theme.colors.ink,
+            borderRadius: theme.pixel.radius,
             overflow: "hidden",
             marginBottom: theme.spacing.md,
           }}
@@ -135,13 +118,11 @@ export default function Assets() {
               marginBottom: 4,
             }}
           >
-            <Text style={{ fontFamily: theme.font.regular, color: theme.colors.text }}>
-              <Text style={{ color: PALETTE[i % PALETTE.length], fontFamily: theme.font.bold }}>
-                {"■ "}
-              </Text>
+            <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.text, includeFontPadding: false }}>
+              <Text style={{ color: PALETTE[i % PALETTE.length] }}>{"■ "}</Text>
               {r.label}
             </Text>
-            <Text style={{ fontFamily: theme.font.regular, color: theme.colors.sub }}>
+            <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.sub, includeFontPadding: false }}>
               {Math.round(r.ratio * 100)}%
             </Text>
           </View>

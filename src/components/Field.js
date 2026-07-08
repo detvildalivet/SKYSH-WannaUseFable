@@ -4,16 +4,16 @@ import theme from "../theme";
 export default function Field({ label, hint, error, style, ...props }) {
   return (
     <View style={{ marginBottom: theme.spacing.md }}>
-      <Text style={{ fontFamily: theme.font.bold, color: theme.colors.text, marginBottom: theme.spacing.xs }}>
+      <Text style={{ fontFamily: theme.font.pixel, fontSize: 13, color: theme.colors.text, marginBottom: theme.spacing.xs, includeFontPadding: false }}>
         {label}
       </Text>
       <TextInput
         placeholderTextColor={theme.colors.sub}
         style={[
           {
-            borderWidth: 1,
-            borderColor: error ? theme.colors.up : theme.colors.border,
-            borderRadius: theme.radius.sm,
+            borderWidth: 2,
+            borderColor: error ? theme.colors.up : theme.colors.ink,
+            borderRadius: theme.pixel.radius,
             padding: theme.spacing.md,
             fontFamily: theme.font.regular,
             color: theme.colors.text,

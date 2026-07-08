@@ -9,6 +9,7 @@ export default function RootLayout() {
   const [loaded] = useFonts({
     Pretendard: require("../assets/fonts/Pretendard-Regular.ttf"),
     "Pretendard-Bold": require("../assets/fonts/Pretendard-Bold.ttf"),
+    Galmuri11: require("../assets/fonts/Galmuri11.ttf"),
   });
   if (!loaded) return <Loading />;
   return (

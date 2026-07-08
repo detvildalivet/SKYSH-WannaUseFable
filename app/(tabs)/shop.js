@@ -25,7 +25,7 @@ export default function Shop() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.sky }}>
       <ScrollView contentContainerStyle={{ padding: theme.spacing.md }}>
-        {offline ? <Text style={{ fontFamily: theme.font.regular, color: theme.colors.warn, marginBottom: 8 }}>오프라인 시세 (목업)</Text> : null}
+        {offline ? <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.warn, marginBottom: 8, includeFontPadding: false }}>오프라인 시세 (목업)</Text> : null}
         {COINS.map((coin) => (
           <CoinRow key={coin.market} coin={coin} price={prices[coin.market] || "0"} rate={rates[coin.market] || 0}
             onBuy={() => setModal({ coin, side: "buy" })}

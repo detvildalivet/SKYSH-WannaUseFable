@@ -26,13 +26,15 @@ export default function LogoutButton() {
       onPress={onPress}
       style={{
         marginRight: theme.spacing.md,
-        paddingVertical: 6,
+        paddingVertical: 5,
         paddingHorizontal: 12,
         backgroundColor: theme.colors.up,
-        borderRadius: theme.radius.sm,
+        borderWidth: theme.pixel.border,
+        borderColor: theme.colors.ink,
+        borderRadius: theme.pixel.radius,
       }}
     >
-      <Text style={{ color: "#fff", fontFamily: theme.font.bold }}>로그아웃</Text>
+      <Text style={{ color: "#fff", fontFamily: theme.font.pixel, fontSize: 12, includeFontPadding: false }}>로그아웃</Text>
     </Pressable>
   );
 }

@@ -6,9 +6,11 @@ export default function RatioBar({ ratio, color }) {
   return (
     <View
       style={{
-        height: 14,
+        height: 16,
         backgroundColor: theme.colors.border,
-        borderRadius: 7,
+        borderWidth: 2,
+        borderColor: theme.colors.ink,
+        borderRadius: theme.pixel.radius,
         overflow: "hidden",
       }}
     >

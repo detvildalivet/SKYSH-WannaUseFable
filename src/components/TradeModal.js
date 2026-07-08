@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Modal, View, Text, TextInput, Pressable } from "react-native";
+import { Modal, View, Text, TextInput, Pressable, KeyboardAvoidingView, Platform } from "react-native";
 import { D, mul, trunc, cmp, gte } from "../utils/decimal";
 import { won } from "../utils/format";
 import theme from "../theme";
@@ -39,7 +39,10 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
 
   return (
     <Modal transparent visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}>
+      <KeyboardAvoidingView
+        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
         <View style={{ backgroundColor: "#fff", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: theme.spacing.lg }}>
           <Text style={{ fontFamily: theme.font.bold, fontSize: 20, color: side === "buy" ? theme.colors.up : theme.colors.down, marginBottom: 4 }}>
             {coin.name} {side === "buy" ? "매수" : "매도"}
@@ -81,7 +84,7 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
             </Pressable>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

@@ -25,9 +25,9 @@ export function AuthProvider({ children }) {
     })();
   }, []);
 
-  async function register({ apiKey, secretKey, password, limit }) {
+  async function register({ apiKey, password, limit }) {
     const passwordHash = await hash(password);
-    const acc = { apiKey, secretKey: secretKey || "", passwordHash, investLimit: clampLimit(limit), createdAt: Date.now() };
+    const acc = { apiKey, passwordHash, investLimit: clampLimit(limit), createdAt: Date.now() };
     await setJSON(AUTH_KEY, acc);
     await setJSON(SESSION_KEY, { loggedIn: true });
     setAccount(acc); setLoggedIn(true);

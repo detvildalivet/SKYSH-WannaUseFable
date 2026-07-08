@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "../src/context/AuthContext";
 import { useWallet } from "../src/context/WalletContext";
@@ -13,7 +13,6 @@ export default function Login() {
   const { hasAccount, register, login } = useAuth();
   const { seed } = useWallet();
   const [apiKey, setApiKey] = useState("");
-  const [secretKey, setSecretKey] = useState("");
   const [password, setPassword] = useState("");
   const [limit, setLimit] = useState("");
   const [err, setErr] = useState("");
@@ -26,16 +25,12 @@ export default function Login() {
       return;
     }
     if (isReg) {
-      if (!apiKey.trim()) {
-        setErr("업비트 API Key를 입력하세요");
-        return;
-      }
       const clamped = clampLimit(limit);
       if (clamped <= 0) {
         setErr("투자 한도를 입력하세요");
         return;
       }
-      await register({ apiKey: apiKey.trim(), secretKey: secretKey.trim(), password, limit: clamped });
+      await register({ apiKey: apiKey.trim(), password, limit: clamped });
       await seed(clamped);
       router.replace("/(tabs)/garden");
     } else {
@@ -52,84 +47,83 @@ export default function Login() {
   const overLimit = Number(limit) > MAX_LIMIT;
 
   return (
-    <ScrollView
-      contentContainerStyle={{
-        padding: theme.spacing.lg,
-        backgroundColor: theme.colors.sky,
-        flexGrow: 1,
-        justifyContent: "center",
-      }}
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: theme.colors.sky }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <Text
-        style={{
-          fontFamily: theme.font.bold,
-          fontSize: 28,
-          color: theme.colors.upbitBlue,
-          marginBottom: theme.spacing.lg,
+      <ScrollView
+        contentContainerStyle={{
+          padding: theme.spacing.lg,
+          backgroundColor: theme.colors.sky,
+          flexGrow: 1,
+          justifyContent: "center",
         }}
+        keyboardShouldPersistTaps="handled"
       >
-        업비트 정원
-      </Text>
-      <Text
-        style={{
-          fontFamily: theme.font.regular,
-          color: theme.colors.sub,
-          marginBottom: theme.spacing.lg,
-        }}
-      >
-        {isReg ? "계정을 연동하고 정원을 시작하세요" : "비밀번호로 로그인하세요"}
-      </Text>
-
-      {isReg && (
-        <>
-          <Field
-            label="업비트 API Key"
-            value={apiKey}
-            onChangeText={setApiKey}
-            placeholder="Access Key"
-            autoCapitalize="none"
-          />
-          <Field
-            label="Secret Key (선택)"
-            value={secretKey}
-            onChangeText={setSecretKey}
-            placeholder="Secret Key"
-            autoCapitalize="none"
-          />
-          <Field
-            label="투자 한도 (원)"
-            value={limit}
-            onChangeText={setLimit}
-            keyboardType="number-pad"
-            placeholder="최대 5,000,000원"
-            hint={`최대 한도 5,000,000원${overLimit ? ` · 입력값이 한도를 초과해 ${clampedPreview.toLocaleString()}원으로 제한됩니다` : ""}`}
-          />
-        </>
-      )}
-
-      <Field
-        label="보안 비밀번호 (4~6자리)"
-        value={password}
-        onChangeText={setPassword}
-        keyboardType="number-pad"
-        secureTextEntry
-        maxLength={6}
-        placeholder="숫자 4~6자리"
-      />
-
-      {err ? (
         <Text
           style={{
-            color: theme.colors.up,
-            fontFamily: theme.font.regular,
-            marginBottom: theme.spacing.md,
+            fontFamily: theme.font.bold,
+            fontSize: 28,
+            color: theme.colors.upbitBlue,
+            marginBottom: theme.spacing.lg,
           }}
         >
-          {err}
+          업비트 정원
         </Text>
-      ) : null}
+        <Text
+          style={{
+            fontFamily: theme.font.regular,
+            color: theme.colors.sub,
+            marginBottom: theme.spacing.lg,
+          }}
+        >
+          {isReg ? "계정을 연동하고 정원을 시작하세요" : "비밀번호로 로그인하세요"}
+        </Text>
 
-      <PrimaryButton title={isReg ? "가입하고 시작하기" : "로그인"} onPress={onSubmit} />
-    </ScrollView>
+        {isReg && (
+          <>
+            <Field
+              label="업비트 API Key (선택)"
+              value={apiKey}
+              onChangeText={setApiKey}
+              placeholder="Access Key"
+              autoCapitalize="none"
+            />
+            <Field
+              label="투자 한도 (원)"
+              value={limit}
+              onChangeText={setLimit}
+              keyboardType="number-pad"
+              placeholder="최대 5,000,000원"
+              hint={`최대 한도 5,000,000원${overLimit ? ` · 입력값이 한도를 초과해 ${clampedPreview.toLocaleString()}원으로 제한됩니다` : ""}`}
+            />
+          </>
+        )}
+
+        <Field
+          label="보안 비밀번호 (4~6자리)"
+          value={password}
+          onChangeText={setPassword}
+          keyboardType="number-pad"
+          secureTextEntry
+          maxLength={6}
+          placeholder="숫자 4~6자리"
+        />
+
+        {err ? (
+          <Text
+            style={{
+              color: theme.colors.up,
+              fontFamily: theme.font.regular,
+              marginBottom: theme.spacing.md,
+            }}
+          >
+            {err}
+          </Text>
+        ) : null}
+
+        <PrimaryButton title={isReg ? "가입하고 시작하기" : "로그인"} onPress={onSubmit} />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

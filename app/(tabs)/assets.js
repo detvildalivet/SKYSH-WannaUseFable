@@ -10,6 +10,14 @@ import theme from "../../src/theme";
 
 const PALETTE = ["#E03E3E", "#1565C0", "#7BBF53", "#D97706", "#093687", "#8B5CF6", "#999999"];
 
+// 소액 보유(<1%)가 정수 반올림으로 0%에 묻혀 "현금 100%"처럼 보이는 문제를 막기 위해
+// 소수 첫째 자리까지 표시하고, 그래도 0.0%가 되는 극소 보유는 "<0.1%"로 표기한다.
+function fmtRatio(ratio) {
+  const pct = ratio * 100;
+  if (ratio > 0 && pct < 0.1) return "<0.1%";
+  return pct.toFixed(1) + "%";
+}
+
 function Card({ children }) {
   return (
     <PixelFrame style={{ padding: theme.spacing.lg, marginBottom: theme.spacing.md }}>
@@ -123,7 +131,7 @@ export default function Assets() {
               {r.label}
             </Text>
             <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
-              {Math.round(r.ratio * 100)}%
+              {fmtRatio(r.ratio)}
             </Text>
           </View>
         ))}

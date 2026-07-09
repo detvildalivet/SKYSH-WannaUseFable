@@ -4,7 +4,7 @@ import theme from "../theme";
 // 상승 코인 위에 매달리는 풍선. 몸통(달걀형+하이라이트) → 매듭 → 실 순서로 위에서
 // 아래로 쌓아, 실 끝이 코인 스프라이트 꼭대기에 맞닿도록 배치한다.
 // (Sun/Cloud/BalloonWhale와 동일한 View 조립 방식의 픽셀아트.)
-export default function Balloon({ size, stringLen = 14 }) {
+export default function Balloon({ size, stringLen = 14, color = theme.colors.up }) {
   const bodyW = size;
   const bodyH = size * 1.2;
   const knot = Math.max(4, size * 0.18);
@@ -17,7 +17,7 @@ export default function Balloon({ size, stringLen = 14 }) {
           width: bodyW,
           height: bodyH,
           borderRadius: bodyW / 2,
-          backgroundColor: theme.colors.up,
+          backgroundColor: color,
           borderWidth: 2,
           borderColor: theme.colors.ink,
           overflow: "hidden",
@@ -42,7 +42,7 @@ export default function Balloon({ size, stringLen = 14 }) {
           width: knot,
           height: knot,
           borderRadius: knot / 2,
-          backgroundColor: theme.colors.up,
+          backgroundColor: color,
           borderWidth: 1.5,
           borderColor: theme.colors.ink,
           marginTop: -1,

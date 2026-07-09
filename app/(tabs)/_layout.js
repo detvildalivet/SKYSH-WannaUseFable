@@ -45,9 +45,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="garden"
         options={{
-          title: "나의 정원",
+          title: "홈",
           tabBarIcon: () => null,
-          tabBarLabel: ({ focused }) => <TabLabel label="정원" focused={focused} />,
+          tabBarLabel: ({ focused }) => <TabLabel label="홈" focused={focused} />,
         }}
       />
       <Tabs.Screen
@@ -61,9 +61,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="shop"
         options={{
-          title: "코인 상점",
+          title: "코인 거래소",
           tabBarIcon: () => null,
-          tabBarLabel: ({ focused }) => <TabLabel label="상점" focused={focused} />,
+          tabBarLabel: ({ focused }) => <TabLabel label="거래소" focused={focused} />,
         }}
       />
     </Tabs>

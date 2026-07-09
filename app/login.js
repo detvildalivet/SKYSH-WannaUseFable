@@ -69,7 +69,7 @@ export default function Login() {
             includeFontPadding: false,
           }}
         >
-          업비트 정원
+          업비트 홈
         </Text>
         <Text
           style={{
@@ -78,7 +78,7 @@ export default function Login() {
             marginBottom: theme.spacing.lg,
           }}
         >
-          {isReg ? "계정을 연동하고 정원을 시작하세요" : "비밀번호로 로그인하세요"}
+          {isReg ? "계정을 연동하고 홈 화면을 시작하세요" : "비밀번호로 로그인하세요"}
         </Text>
 
         {isReg && (

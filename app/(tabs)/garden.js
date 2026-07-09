@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ScrollView, View, Text, useWindowDimensions } from "react-native";
+import { ScrollView, View, Text, Pressable, useWindowDimensions } from "react-native";
 import { useTicker } from "../../src/hooks/useTicker";
 import { useWallet } from "../../src/context/WalletContext";
 import { COINS, ALL_MARKETS } from "../../src/data/coins";
@@ -14,9 +14,12 @@ import CatPicnic from "../../src/components/CatPicnic";
 import BalloonWhale from "../../src/components/BalloonWhale";
 import MarketCard from "../../src/components/MarketCard";
 import CoinInfoModal from "../../src/components/CoinInfoModal";
+import ThinkingTooltip from "../../src/components/ThinkingTooltip";
+import { GLOSSARY } from "../../src/data/glossary";
 import theme from "../../src/theme";
 
 const mewSprite = COINS.find((c) => c.market === "KRW-MEW").sprite;
+const kimpEntry = GLOSSARY.find((g) => g.term === "김프");
 // 0% 기준선의 세로 위치 비율(0=맨 위, 1=맨 아래). 가운데로 복귀.
 const BASELINE = 0.5;
 // 등락 스케일 바닥값 — 보유 코인이 전부 보합이어도 ±a% 안내선이 0으로 붕괴하지 않게 한다.
@@ -24,12 +27,13 @@ const MIN_MAX_ABS = 0.005;
 // Character/GuideBlocks가 함께 쓰는 세로 여백. 두 파일에 각각 하드코딩하면 어긋날 수 있어 한 곳에서 관리.
 const RAIL_PAD = 18;
 
-function HudPill({ label, value, color }) {
+function HudPill({ label, value, color, onPress }) {
+  const Wrapper = onPress ? Pressable : View;
   return (
-    <View style={{ flexDirection: "row", alignItems: "center" }}>
+    <Wrapper onPress={onPress} style={{ flexDirection: "row", alignItems: "center" }}>
       <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.xs, color: theme.colors.sub, includeFontPadding: false }}>{label} </Text>
       <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color, includeFontPadding: false }}>{value}</Text>
-    </View>
+    </Wrapper>
   );
 }
 
@@ -41,6 +45,7 @@ export default function Garden() {
   const [catKey, setCatKey] = useState(0);
   const [whale, setWhale] = useState(false);
   const [detailCoin, setDetailCoin] = useState(null);
+  const [showKimpInfo, setShowKimpInfo] = useState(false);
   const catTimer = useRef(null);
 
   useEffect(() => {
@@ -116,11 +121,18 @@ export default function Garden() {
         </GardenScene>
       </View>
 
-      {/* 시장 평균 · 김프 — 박스 없이 씬 바로 아래에 표시 */}
+      {/* 시장 평균 · 김프 — 박스 없이 표시. 김프는 눌러서 용어 설명(상점 코인 용어 재사용) */}
       <View style={{ flexDirection: "row", marginTop: theme.spacing.sm, gap: theme.spacing.lg }}>
         <HudPill label="시장 평균" value={pct(avg)} color={avg >= 0 ? theme.colors.up : theme.colors.down} />
-        <HudPill label="김프" value={pct(usdtRate)} color={usdtRate >= 0 ? theme.colors.up : theme.colors.down} />
+        <HudPill label="김프" value={pct(usdtRate)} color={usdtRate >= 0 ? theme.colors.up : theme.colors.down} onPress={() => setShowKimpInfo(true)} />
       </View>
+
+      <ThinkingTooltip
+        visible={showKimpInfo}
+        term={kimpEntry?.term}
+        desc={kimpEntry?.desc}
+        onClose={() => setShowKimpInfo(false)}
+      />
 
       {/* 코인 정보 그리드 */}
       <Text
@@ -136,19 +148,15 @@ export default function Garden() {
         코인 정보
       </Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" }}>
-        {COINS.map((coin) => {
-          const holding = wallet?.holdings[coin.market];
-          const held = !!holding && Number(holding.qty) > 0;
-          return (
-            <MarketCard
-              key={coin.market}
-              coin={coin}
-              rate={rates[coin.market] || 0}
-              held={held}
-              onPress={() => setDetailCoin(coin)}
-            />
-          );
-        })}
+        {owned.map((coin) => (
+          <MarketCard
+            key={coin.market}
+            coin={coin}
+            rate={rates[coin.market] || 0}
+            qty={wallet.holdings[coin.market].qty}
+            onPress={() => setDetailCoin(coin)}
+          />
+        ))}
       </View>
 
       <CoinInfoModal

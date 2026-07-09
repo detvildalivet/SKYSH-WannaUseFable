@@ -11,8 +11,10 @@ export default function Weather({ mood, kimp, size }) {
   const isSunny = mood === "sunny";
   return (
     <>
-      {/* 날씨 오브젝트: 우측 상단 가이드 피해서 좌측~중앙 상단 배치 */}
-      <View style={{ position: "absolute", top: 12, left: size.width / 2 - 28, alignItems: "center", zIndex: 4 }}>
+      {/* 날씨 오브젝트: 우측 상단 가이드 피해서 좌측~중앙 상단 배치.
+          평소엔 코인/풍선(zIndex 3)보다 뒤에 깔리는 배경 요소지만, 팝업을 열면
+          다른 오브젝트에 가려 안 보이지 않도록 앞으로 끌어올린다. */}
+      <View style={{ position: "absolute", top: 12, left: size.width / 2 - 28, alignItems: "center", zIndex: open ? 6 : 1 }}>
         <Pressable onPress={() => setOpen((v) => !v)}>
           {isSunny ? <Sun /> : <Cloud />}
         </Pressable>

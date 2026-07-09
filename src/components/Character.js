@@ -61,7 +61,7 @@ export default function Character({
     >
       {showBalloon && (
         <View style={{ position: "absolute", top: -balloonHeight(attachSize, stringLen) + topGap, left: size / 2 - attachSize / 2 }}>
-          <Balloon size={attachSize} stringLen={stringLen} />
+          <Balloon size={attachSize} stringLen={stringLen} color={coin.balloonColor} />
         </View>
       )}
 

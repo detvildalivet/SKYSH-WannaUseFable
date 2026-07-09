@@ -15,7 +15,6 @@ export default function GardenScene({ height, mood, children }) {
         borderRadius: theme.pixel.radiusRound,
         overflow: "hidden",
         backgroundColor: skyBg,
-        boxShadow: `${theme.pixel.shadow}px ${theme.pixel.shadow}px 0px ${theme.colors.ink}`,
       }}
     >
       <BackgroundClouds />

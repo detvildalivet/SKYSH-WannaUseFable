@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Modal, View, Text, TextInput, KeyboardAvoidingView, Platform } from "react-native";
-import { D, mul, trunc, cmp, gte } from "../utils/decimal";
+import { D, mul, div, trunc, toDisplay, cmp, gte } from "../utils/decimal";
 import { won, coinPrice } from "../utils/format";
 import PixelButton from "./PixelButton";
 import theme from "../theme";
@@ -13,10 +13,15 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
 
   const total = useMemo(() => {
     if (!coin || !qty || isNaN(Number(qty))) return "0";
-    return trunc(mul(qty, price), 0);
+    return mul(qty, price);
   }, [coin, qty, price]);
 
   if (!coin) return null;
+
+  // 입력 가능한 최대 수량 안내: 매수는 가용현금으로 살 수 있는 최대치, 매도는 보유 수량.
+  const maxQty = side === "buy"
+    ? (cmp(price, "0") > 0 ? toDisplay(div(cashKRW, price), coin.dp) : "0")
+    : toDisplay(holdingQty || "0", coin.dp);
 
   function onQtyChange(t) {
     // 부동소수점 왜곡 방지: 문자열 그대로 받고 마켓 dp로 절사만
@@ -24,7 +29,7 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
     setQty(cleaned);
   }
   function fillMax() {
-    if (side === "sell" && holdingQty) setQty(trunc(holdingQty, coin.dp));
+    if (side === "sell" && holdingQty) setQty(toDisplay(holdingQty, coin.dp));
   }
   async function confirm() {
     setErr("");
@@ -40,7 +45,7 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
 
   const accent = side === "buy" ? theme.colors.up : theme.colors.down;
   const inputStyle = {
-    borderWidth: 2, borderColor: theme.colors.ink, borderRadius: theme.pixel.radius,
+    borderWidth: 2, borderColor: theme.colors.ink, borderRadius: theme.pixel.radiusRound,
     padding: theme.spacing.md, fontFamily: theme.font.regular, backgroundColor: "#fff",
   };
 
@@ -60,14 +65,14 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
 
           <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, marginBottom: 4, includeFontPadding: false }}>수량</Text>
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: theme.spacing.md }}>
-            <TextInput value={qty} onChangeText={onQtyChange} keyboardType="decimal-pad" placeholder={`최대 ${coin.dp}자리`}
+            <TextInput value={qty} onChangeText={onQtyChange} keyboardType="decimal-pad" placeholder={`최대 ${maxQty}`}
               placeholderTextColor={theme.colors.sub} style={[inputStyle, { flex: 1 }]} />
             {side === "sell" && (
               <PixelButton title="전량" onPress={fillMax} color={theme.colors.down} small style={{ marginLeft: 8 }} />
             )}
           </View>
           {side === "sell" && holdingQty ? (
-            <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, marginBottom: theme.spacing.md, includeFontPadding: false }}>보유 {trunc(holdingQty, coin.dp)} {coin.nick}</Text>
+            <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, marginBottom: theme.spacing.md, includeFontPadding: false }}>보유 {toDisplay(holdingQty, coin.dp)} {coin.nick}</Text>
           ) : null}
 
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: theme.spacing.md }}>

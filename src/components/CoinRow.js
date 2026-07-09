@@ -1,15 +1,36 @@
+import { useState } from "react";
 import { View, Text, Image, Pressable } from "react-native";
 import { coinPrice, pct } from "../utils/format";
-import PixelFrame from "./PixelFrame";
 import PixelButton from "./PixelButton";
 import MarqueeText from "./MarqueeText";
 import theme from "../theme";
 
+// 행 전체가 눌러서 코인 정보를 여는 박스이므로 PixelButton과 동일한 눌림 그림자 효과를 준다.
+// (매수/매도 버튼은 별도 Pressable이라 자기 그림자를 따로 갖는다.)
 export default function CoinRow({ coin, price, rate, onBuy, onSell, onInfo }) {
+  const [pressed, setPressed] = useState(false);
   const up = (Number(rate) || 0) >= 0;
   return (
-    <PixelFrame style={{ flexDirection: "row", alignItems: "center", padding: theme.spacing.md, marginBottom: theme.spacing.md }}>
-      <Pressable onPress={onInfo} style={{ flex: 1, flexDirection: "row", alignItems: "center", minWidth: 0 }}>
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        padding: theme.spacing.md,
+        marginBottom: theme.spacing.md,
+        backgroundColor: theme.colors.card,
+        borderWidth: theme.pixel.border,
+        borderColor: theme.colors.ink,
+        borderRadius: theme.pixel.radiusRound,
+        boxShadow: pressed ? "0px 0px 0px transparent" : `${theme.pixel.shadow}px ${theme.pixel.shadow}px 0px ${theme.colors.ink}`,
+        transform: pressed ? [{ translateX: theme.pixel.shadow }, { translateY: theme.pixel.shadow }] : [],
+      }}
+    >
+      <Pressable
+        onPress={onInfo}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        style={{ flex: 1, flexDirection: "row", alignItems: "center", minWidth: 0 }}
+      >
         <Image source={coin.sprite} style={{ width: 48, height: 48, marginRight: theme.spacing.md }} resizeMode="contain" />
         <View style={{ flex: 1, minWidth: 0, marginRight: theme.spacing.sm }}>
           <View style={{ flexDirection: "row", alignItems: "baseline" }}>
@@ -28,6 +49,6 @@ export default function CoinRow({ coin, price, rate, onBuy, onSell, onInfo }) {
       </Pressable>
       <PixelButton title="매수" onPress={onBuy} color={theme.colors.up} small style={{ marginRight: 8 }} />
       <PixelButton title="매도" onPress={onSell} color={theme.colors.down} small />
-    </PixelFrame>
+    </View>
   );
 }

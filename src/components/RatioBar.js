@@ -10,7 +10,7 @@ export default function RatioBar({ ratio, color }) {
         backgroundColor: theme.colors.border,
         borderWidth: 2,
         borderColor: theme.colors.ink,
-        borderRadius: theme.pixel.radius,
+        borderRadius: theme.pixel.radiusRound,
         overflow: "hidden",
       }}
     >

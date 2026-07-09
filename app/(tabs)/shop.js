@@ -6,14 +6,16 @@ import { useAuth } from "../../src/context/AuthContext";
 import { COINS, ALL_MARKETS } from "../../src/data/coins";
 import CoinRow from "../../src/components/CoinRow";
 import TradeModal from "../../src/components/TradeModal";
+import CoinInfoModal from "../../src/components/CoinInfoModal";
 import GlossaryBar from "../../src/components/GlossaryBar";
 import theme from "../../src/theme";
 
 export default function Shop() {
-  const { prices, rates, offline } = useTicker(ALL_MARKETS);
+  const { prices, rates, tickers, offline } = useTicker(ALL_MARKETS);
   const { wallet, doBuy, doSell } = useWallet();
   const { verifyPassword } = useAuth();
   const [modal, setModal] = useState(null); // { coin, side }
+  const [infoCoin, setInfoCoin] = useState(null);
 
   async function onConfirm({ qty, password }) {
     const ok = await verifyPassword(password);
@@ -23,13 +25,14 @@ export default function Shop() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.sky }}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.base }}>
       <ScrollView contentContainerStyle={{ padding: theme.spacing.md }}>
-        {offline ? <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.warn, marginBottom: 8, includeFontPadding: false }}>오프라인 시세 (목업)</Text> : null}
+        {offline ? <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.warn, marginBottom: 8, includeFontPadding: false }}>오프라인 시세 (목업)</Text> : null}
         {COINS.map((coin) => (
           <CoinRow key={coin.market} coin={coin} price={prices[coin.market] || "0"} rate={rates[coin.market] || 0}
             onBuy={() => setModal({ coin, side: "buy" })}
-            onSell={() => setModal({ coin, side: "sell" })} />
+            onSell={() => setModal({ coin, side: "sell" })}
+            onInfo={() => setInfoCoin(coin)} />
         ))}
         <GlossaryBar />
       </ScrollView>
@@ -42,6 +45,13 @@ export default function Shop() {
         cashKRW={wallet?.cashKRW || "0"}
         onClose={() => setModal(null)}
         onConfirm={onConfirm}
+      />
+      <CoinInfoModal
+        visible={!!infoCoin}
+        coin={infoCoin}
+        ticker={infoCoin ? tickers[infoCoin.market] : null}
+        holding={infoCoin ? wallet?.holdings[infoCoin.market] : null}
+        onClose={() => setInfoCoin(null)}
       />
     </View>
   );

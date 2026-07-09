@@ -29,7 +29,7 @@ export default function Assets() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: theme.colors.sky }}
+      style={{ backgroundColor: theme.colors.base }}
       contentContainerStyle={{ padding: theme.spacing.md }}
     >
       {/* 블록 ①: 투자 한도 + 한도 사용률 */}
@@ -41,7 +41,7 @@ export default function Assets() {
             marginBottom: theme.spacing.md,
           }}
         >
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: 13, color: theme.colors.sub, includeFontPadding: false }}>투자 한도</Text>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>투자 한도</Text>
           <Text style={{ fontFamily: theme.font.bold, color: theme.colors.text }}>
             {won(wallet.initialLimit)}
           </Text>
@@ -53,10 +53,10 @@ export default function Assets() {
             marginBottom: 6,
           }}
         >
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.sub, includeFontPadding: false }}>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
             한도 사용률
           </Text>
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: 13, color: theme.colors.upbitBlue, includeFontPadding: false }}>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.upbitBlue, includeFontPadding: false }}>
             {Math.round(usage * 100)}%
           </Text>
         </View>
@@ -65,12 +65,12 @@ export default function Assets() {
 
       {/* 블록 ②: 가용현금(위 작게, sub 색) + 총자산(아래 볼드 large) — 한 카드에 통합 */}
       <Card>
-        <Text style={{ color: theme.colors.sub, fontSize: 13 }}>
+        <Text style={{ color: theme.colors.sub, fontSize: theme.size.sm }}>
           <Text style={{ fontFamily: theme.font.pixel, includeFontPadding: false }}>가용현금  </Text>
           <Text style={{ fontFamily: theme.font.regular }}>{won(wallet.cashKRW)}</Text>
         </Text>
         <Text style={{ marginTop: 4 }}>
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: 15, color: theme.colors.sub, includeFontPadding: false }}>총 자산  </Text>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.md, color: theme.colors.sub, includeFontPadding: false }}>총 자산  </Text>
           <Text style={{ fontFamily: theme.font.bold, fontSize: 26, color: theme.colors.text }}>{won(total)}</Text>
         </Text>
       </Card>
@@ -80,7 +80,7 @@ export default function Assets() {
         <Text
           style={{
             fontFamily: theme.font.pixel,
-            fontSize: 14,
+            fontSize: theme.size.md,
             color: theme.colors.text,
             marginBottom: theme.spacing.md,
             includeFontPadding: false,
@@ -94,7 +94,7 @@ export default function Assets() {
             height: 18,
             borderWidth: 2,
             borderColor: theme.colors.ink,
-            borderRadius: theme.pixel.radius,
+            borderRadius: theme.pixel.radiusRound,
             overflow: "hidden",
             marginBottom: theme.spacing.md,
           }}
@@ -118,11 +118,11 @@ export default function Assets() {
               marginBottom: 4,
             }}
           >
-            <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.text, includeFontPadding: false }}>
+            <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.text, includeFontPadding: false }}>
               <Text style={{ color: PALETTE[i % PALETTE.length] }}>{"■ "}</Text>
               {r.label}
             </Text>
-            <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.sub, includeFontPadding: false }}>
+            <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
               {Math.round(r.ratio * 100)}%
             </Text>
           </View>

@@ -1,10 +1,14 @@
+// topGapRatio: 스프라이트 원본이 정사각형보다 넓어(가로>세로) resizeMode="contain"으로
+// size×size 정사각 박스에 넣을 때 위/아래에 생기는 레터박스(투명 여백) 비율. Character.js가
+// 풍선/추 문자열 길이를 여기에 맞춰 보정해 캐릭터와 끊어져 보이지 않게 한다. 세로가 더 긴
+// 스프라이트(도지/캣인어독스월드/시바이누)는 세로 레터박스가 없어 0(생략).
 const COINS = [
   { market: "KRW-DOGE", name: "도지코인", nick: "DOGE", dp: 4, sprite: require("../../assets/characters/doge.png") },
   { market: "KRW-MEW", name: "캣인어독스월드", nick: "MEW", dp: 2, sprite: require("../../assets/characters/mew.png") },
   { market: "KRW-SHIB", name: "시바이누", nick: "SHIB", dp: 0, sprite: require("../../assets/characters/shib.png") },
-  { market: "KRW-PEPE", name: "페페", nick: "PEPE", dp: 0, sprite: require("../../assets/characters/pepe.png") },
-  { market: "KRW-BONK", name: "봉크", nick: "BONK", dp: 0, sprite: require("../../assets/characters/bonk.png") },
-  { market: "KRW-PENGU", name: "퍼지펭귄", nick: "PENGU", dp: 2, sprite: require("../../assets/characters/pengu.png") },
+  { market: "KRW-PEPE", name: "페페", nick: "PEPE", dp: 0, sprite: require("../../assets/characters/pepe.png"), topGapRatio: 0.14 },
+  { market: "KRW-BONK", name: "봉크", nick: "BONK", dp: 0, sprite: require("../../assets/characters/bonk.png"), topGapRatio: 0.16 },
+  { market: "KRW-PENGU", name: "퍼지펭귄", nick: "PENGU", dp: 2, sprite: require("../../assets/characters/pengu.png"), topGapRatio: 0.04 },
 ];
 const USDT_MARKET = "KRW-USDT";
 const ALL_MARKETS = [...COINS.map((c) => c.market), USDT_MARKET];

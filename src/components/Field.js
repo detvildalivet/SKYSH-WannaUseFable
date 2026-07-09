@@ -4,7 +4,7 @@ import theme from "../theme";
 export default function Field({ label, hint, error, style, ...props }) {
   return (
     <View style={{ marginBottom: theme.spacing.md }}>
-      <Text style={{ fontFamily: theme.font.pixel, fontSize: 13, color: theme.colors.text, marginBottom: theme.spacing.xs, includeFontPadding: false }}>
+      <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.text, marginBottom: theme.spacing.xs, includeFontPadding: false }}>
         {label}
       </Text>
       <TextInput

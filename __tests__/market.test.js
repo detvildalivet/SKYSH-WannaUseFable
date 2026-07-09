@@ -30,6 +30,19 @@ test("charY: pad 로 상/하한 클램프 — 프레임/땅을 뚫지 않음", (
   expect(bottom + 60).toBeLessThanOrEqual(400 - pad);
 });
 
+test("charY: baseline을 내리면 0%가 트랙 아래쪽에 위치하고 상승 쪽 이동폭이 더 커짐", () => {
+  const trackHeight = 400, charHeight = 60, pad = 0, maxAbs = 0.2, baseline = 0.62;
+  const mid = charY(0, trackHeight, charHeight, pad, maxAbs, baseline);
+  const top = charY(maxAbs, trackHeight, charHeight, pad, maxAbs, baseline); // 극단 상승
+  const bottom = charY(-maxAbs, trackHeight, charHeight, pad, maxAbs, baseline); // 극단 하락
+
+  expect(mid).toBeCloseTo(baseline * trackHeight - charHeight / 2);
+  expect(top).toBeCloseTo(pad); // 상단 극단은 pad까지
+  expect(bottom).toBeCloseTo(trackHeight - charHeight - pad); // 하단 극단은 바닥까지
+  // 기준선이 아래로 내려갔으므로 상승 쪽(0→top) 이동폭이 하락 쪽(0→bottom) 이동폭보다 커야 함
+  expect(mid - top).toBeGreaterThan(bottom - mid);
+});
+
 test("laneX + spriteSize: 인접 레인 스프라이트가 절대 겹치지 않음", () => {
   const sceneW = 360;
   for (let count = 1; count <= 6; count++) {

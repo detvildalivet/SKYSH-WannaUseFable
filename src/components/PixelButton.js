@@ -17,7 +17,7 @@ export default function PixelButton({ title, onPress, color, textColor = "#fff",
           backgroundColor: bg,
           borderWidth: theme.pixel.border,
           borderColor: theme.colors.ink,
-          borderRadius: theme.pixel.radius,
+          borderRadius: theme.pixel.radiusRound,
           paddingVertical: small ? 8 : 13,
           paddingHorizontal: small ? 14 : 16,
           alignItems: "center",
@@ -28,7 +28,7 @@ export default function PixelButton({ title, onPress, color, textColor = "#fff",
         style,
       ]}
     >
-      <Text style={{ fontFamily: theme.font.pixel, color: textColor, fontSize: small ? 13 : 15, includeFontPadding: false }}>
+      <Text style={{ fontFamily: theme.font.pixel, color: textColor, fontSize: small ? theme.size.sm : theme.size.md, includeFontPadding: false }}>
         {title}
       </Text>
     </Pressable>

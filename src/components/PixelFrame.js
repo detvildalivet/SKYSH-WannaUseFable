@@ -10,7 +10,7 @@ export default function PixelFrame({ children, style, color, offset = theme.pixe
           backgroundColor: color || theme.colors.card,
           borderWidth: theme.pixel.border,
           borderColor: theme.colors.ink,
-          borderRadius: theme.pixel.radius,
+          borderRadius: theme.pixel.radiusRound,
           boxShadow: `${offset}px ${offset}px 0px ${theme.colors.ink}`,
         },
         style,

@@ -48,13 +48,13 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: theme.colors.sky }}
+      style={{ flex: 1, backgroundColor: theme.colors.base }}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView
         contentContainerStyle={{
           padding: theme.spacing.lg,
-          backgroundColor: theme.colors.sky,
+          backgroundColor: theme.colors.base,
           flexGrow: 1,
           justifyContent: "center",
         }}
@@ -63,7 +63,7 @@ export default function Login() {
         <Text
           style={{
             fontFamily: theme.font.pixel,
-            fontSize: 30,
+            fontSize: theme.size.hero,
             color: theme.colors.upbitBlue,
             marginBottom: theme.spacing.md,
             includeFontPadding: false,

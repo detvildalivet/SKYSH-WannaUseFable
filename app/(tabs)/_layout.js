@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router";
 import { Text } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import LogoutButton from "../../src/components/LogoutButton";
 import theme from "../../src/theme";
 
@@ -9,7 +10,7 @@ function TabLabel({ label, focused }) {
       style={{
         fontFamily: theme.font.pixel,
         color: focused ? theme.colors.upbitBlue : theme.colors.sub,
-        fontSize: 12,
+        fontSize: theme.size.lg,
         includeFontPadding: false,
       }}
     >
@@ -19,13 +20,26 @@ function TabLabel({ label, focused }) {
 }
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+  const { headerBase, headerExtra, tabBase, tabExtra } = theme.layout;
+
   return (
     <Tabs
       screenOptions={{
         headerRight: () => <LogoutButton />,
-        headerTitleStyle: { fontFamily: theme.font.pixel, fontSize: 18, color: theme.colors.upbitBlue },
-        headerStyle: { backgroundColor: "#fff", borderBottomWidth: theme.pixel.border, borderBottomColor: theme.colors.ink },
-        tabBarStyle: { backgroundColor: "#fff", borderTopWidth: theme.pixel.border, borderTopColor: theme.colors.ink },
+        headerTitleStyle: { fontFamily: theme.font.pixel, fontSize: theme.size.lg, color: theme.colors.upbitBlue },
+        headerStyle: {
+          backgroundColor: theme.colors.chrome,
+          borderBottomWidth: theme.pixel.border,
+          borderBottomColor: theme.colors.ink,
+          height: headerBase + insets.top + headerExtra,
+        },
+        tabBarStyle: {
+          backgroundColor: theme.colors.chrome,
+          borderTopWidth: theme.pixel.border,
+          borderTopColor: theme.colors.ink,
+          height: tabBase + insets.bottom + tabExtra,
+        },
       }}
     >
       <Tabs.Screen

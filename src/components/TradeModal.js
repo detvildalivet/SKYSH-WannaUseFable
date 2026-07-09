@@ -51,14 +51,14 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <View style={{ backgroundColor: "#fff", borderTopWidth: theme.pixel.border, borderLeftWidth: theme.pixel.border, borderRightWidth: theme.pixel.border, borderColor: theme.colors.ink, padding: theme.spacing.lg }}>
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: 20, color: accent, marginBottom: 4, includeFontPadding: false }}>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.xl, color: accent, marginBottom: 4, includeFontPadding: false }}>
             {coin.name} {side === "buy" ? "매수" : "매도"}
           </Text>
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.sub, marginBottom: theme.spacing.md, includeFontPadding: false }}>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, marginBottom: theme.spacing.md, includeFontPadding: false }}>
             현재가 {coinPrice(price)} · {coin.nick}
           </Text>
 
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: 13, marginBottom: 4, includeFontPadding: false }}>수량</Text>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, marginBottom: 4, includeFontPadding: false }}>수량</Text>
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: theme.spacing.md }}>
             <TextInput value={qty} onChangeText={onQtyChange} keyboardType="decimal-pad" placeholder={`최대 ${coin.dp}자리`}
               placeholderTextColor={theme.colors.sub} style={[inputStyle, { flex: 1 }]} />
@@ -67,15 +67,15 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
             )}
           </View>
           {side === "sell" && holdingQty ? (
-            <Text style={{ fontFamily: theme.font.pixel, fontSize: 12, color: theme.colors.sub, marginBottom: theme.spacing.md, includeFontPadding: false }}>보유 {trunc(holdingQty, coin.dp)} {coin.nick}</Text>
+            <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, marginBottom: theme.spacing.md, includeFontPadding: false }}>보유 {trunc(holdingQty, coin.dp)} {coin.nick}</Text>
           ) : null}
 
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: theme.spacing.md }}>
-            <Text style={{ fontFamily: theme.font.pixel, fontSize: 13, color: theme.colors.sub, includeFontPadding: false }}>총 금액</Text>
-            <Text style={{ fontFamily: theme.font.bold, color: theme.colors.text, fontSize: 16 }}>{won(total)}</Text>
+            <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>총 금액</Text>
+            <Text style={{ fontFamily: theme.font.bold, color: theme.colors.text, fontSize: theme.size.md }}>{won(total)}</Text>
           </View>
 
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: 13, marginBottom: 4, includeFontPadding: false }}>비밀번호</Text>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, marginBottom: 4, includeFontPadding: false }}>비밀번호</Text>
           <TextInput value={pw} onChangeText={setPw} secureTextEntry keyboardType="number-pad" maxLength={6} placeholder="가입시 설정한 비밀번호"
             placeholderTextColor={theme.colors.sub} style={[inputStyle, { marginBottom: theme.spacing.md }]} />
 

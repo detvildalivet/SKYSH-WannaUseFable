@@ -10,10 +10,19 @@ function charX(rate, trackWidth, charWidth, pad = 0, maxAbs = 0.2) {
 }
 
 // 세로 레일: 등락률 → 세로 위치. 상승(+)일수록 위(작은 y), 하락(−)일수록 아래(큰 y).
-function charY(rate, trackHeight, charHeight, pad = 0, maxAbs = 0.2) {
-  const usable = trackHeight - charHeight - pad * 2;
-  const norm = normalizePosition(rate, maxAbs); // 1 = 최대 상승, 0 = 최대 하락
-  return pad + (1 - norm) * usable;
+// baseline: 0% 기준선의 세로 위치(트랙 높이 비율, 0=맨 위 1=맨 아래). 0.5보다 크면
+// 기준선이 아래로 내려가 상승 쪽 이동 폭이 커져 상승이 더 강조된다.
+function charY(rate, trackHeight, charHeight, pad = 0, maxAbs = 0.2, baseline = 0.5) {
+  const r = isFinite(rate) ? Math.max(-maxAbs, Math.min(maxAbs, Number(rate))) : 0;
+  const topExtreme = pad; // rate = +maxAbs
+  const bottomExtreme = trackHeight - charHeight - pad; // rate = -maxAbs
+  const baseOffset = baseline * trackHeight - charHeight / 2; // rate = 0
+  if (r >= 0) {
+    const norm = maxAbs > 0 ? r / maxAbs : 0;
+    return baseOffset - norm * (baseOffset - topExtreme);
+  }
+  const norm = maxAbs > 0 ? -r / maxAbs : 0;
+  return baseOffset + norm * (bottomExtreme - baseOffset);
 }
 
 // 보유 코인 수만큼 화면 폭을 균등 분할한 한 레인의 폭.

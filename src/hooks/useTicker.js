@@ -36,5 +36,5 @@ export function useTicker(markets, intervalMs = 5000) {
     rates[m] = v.rate;
   }
 
-  return { prices, rates, offline: state.offline, ts: state.ts };
+  return { prices, rates, tickers: state.data, offline: state.offline, ts: state.ts };
 }

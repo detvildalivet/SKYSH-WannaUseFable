@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, View, Text, KeyboardAvoidingView, Platform, Pressable } from "react-native";
+import { Modal, View, Text, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { useMiniGame } from "../context/MiniGameContext";
 import { evaluateGuess, pickDailyWord, isoDay, HINT_COST, MAX_TRIES } from "../utils/wordle";
 import { WORD_LENGTH, WORD_BANK } from "../data/wordle";
@@ -59,18 +59,19 @@ export default function WordleModal({ visible, onClose }) {
   return (
     <Modal transparent visible={visible} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}>
-        <Pressable onPress={() => {}}
+        <ScrollView
+          keyboardShouldPersistTaps="always"
           style={{
+            flexGrow: 0,
             backgroundColor: theme.colors.chrome,
             borderTopWidth: theme.pixel.border, borderLeftWidth: theme.pixel.border, borderRightWidth: theme.pixel.border,
             borderColor: theme.colors.ink,
             borderTopLeftRadius: theme.pixel.radiusRound, borderTopRightRadius: theme.pixel.radiusRound,
-            padding: theme.spacing.lg,
           }}
+          contentContainerStyle={{ padding: theme.spacing.lg }}
         >
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: theme.spacing.sm }}>
             <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.lg, color: theme.colors.brand, includeFontPadding: false }}>
@@ -99,15 +100,30 @@ export default function WordleModal({ visible, onClose }) {
           )}
 
           {!over && (
-            <>
-              <Field
-                label={`정답 입력 (${triesLeft}번 남음)`}
-                value={guess}
-                onChangeText={onGuessChange}
-                placeholder={`${WORD_LENGTH}음절 단어`}
-                error={err}
-              />
-              <View style={{ flexDirection: "row" }}>
+            <Field
+              label={`정답 입력 (${triesLeft}번 남음)`}
+              value={guess}
+              onChangeText={onGuessChange}
+              placeholder={`${WORD_LENGTH}음절 단어`}
+              error={err}
+            />
+          )}
+
+          {over && (
+            <Text
+              style={{
+                fontFamily: theme.font.pixel, fontSize: theme.size.md, color: wordle.solved ? CORRECT : theme.colors.up,
+                marginBottom: theme.spacing.sm, includeFontPadding: false,
+              }}
+            >
+              {wordle.solved ? "정답입니다! 🎉" : `아쉬워요! 정답은 "${answer}" 였어요.`}
+            </Text>
+          )}
+
+          <View style={{ flexDirection: "row" }}>
+            <PixelButton title="닫기" onPress={onClose} color={theme.colors.border} textColor={theme.colors.text} style={{ flex: 1, marginRight: 8 }} />
+            {!over && (
+              <>
                 <PixelButton
                   title={`힌트 (${HINT_COST}P)`}
                   onPress={hint}
@@ -116,20 +132,10 @@ export default function WordleModal({ visible, onClose }) {
                   style={{ flex: 1, marginRight: 8 }}
                 />
                 <PixelButton title="확인" onPress={submit} color={theme.colors.brand} style={{ flex: 2 }} />
-              </View>
-            </>
-          )}
-
-          {over && (
-            <View style={{ marginTop: theme.spacing.sm }}>
-              <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.md, color: wordle.solved ? CORRECT : theme.colors.up, marginBottom: theme.spacing.sm, includeFontPadding: false }}>
-                {wordle.solved ? "정답입니다! 🎉" : `아쉬워요! 정답은 "${answer}" 였어요.`}
-              </Text>
-              <PixelButton title="닫기" onPress={onClose} color={theme.colors.border} textColor={theme.colors.text} />
-            </View>
-          )}
-        </Pressable>
-        </Pressable>
+              </>
+            )}
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
   );

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Modal, View, Text, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { Modal, View, Text, TextInput, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { D, mul, div, trunc, toDisplay, cmp, gte } from "../utils/decimal";
 import { won, coinPrice } from "../utils/format";
 import PixelButton from "./PixelButton";
@@ -55,7 +55,11 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
         style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <View style={{ backgroundColor: "#fff", borderTopWidth: theme.pixel.border, borderLeftWidth: theme.pixel.border, borderRightWidth: theme.pixel.border, borderColor: theme.colors.ink, padding: theme.spacing.lg }}>
+        <ScrollView
+          keyboardShouldPersistTaps="always"
+          style={{ flexGrow: 0, backgroundColor: "#fff", borderTopWidth: theme.pixel.border, borderLeftWidth: theme.pixel.border, borderRightWidth: theme.pixel.border, borderColor: theme.colors.ink }}
+          contentContainerStyle={{ padding: theme.spacing.lg }}
+        >
           <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.xl, color: accent, marginBottom: 4, includeFontPadding: false }}>
             {coin.name} {side === "buy" ? "매수" : "매도"}
           </Text>
@@ -89,7 +93,7 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
             <PixelButton title="취소" onPress={onClose} color={theme.colors.border} textColor={theme.colors.text} style={{ flex: 1, marginRight: 8 }} />
             <PixelButton title={side === "buy" ? "매수 체결" : "매도 체결"} onPress={confirm} color={accent} style={{ flex: 2 }} />
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
   );

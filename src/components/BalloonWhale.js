@@ -18,8 +18,8 @@ export default function BalloonWhale({ width, onDone }) {
         </View>
       </Pressable>
       {popup && (
-        <View style={{ marginTop: 6, backgroundColor: "rgba(255,255,255,0.96)", borderRadius: theme.radius.md, padding: theme.spacing.md, borderWidth: 1, borderColor: theme.colors.upbitBlue, maxWidth: 200 }}>
-          <Text style={{ fontFamily: theme.font.bold, color: theme.colors.upbitBlue }}>대형 고래 출현</Text>
+        <View style={{ marginTop: 6, backgroundColor: "rgba(255,255,255,0.96)", borderRadius: theme.radius.md, padding: theme.spacing.md, borderWidth: 1, borderColor: theme.colors.brand, maxWidth: 200 }}>
+          <Text style={{ fontFamily: theme.font.bold, color: theme.colors.brand }}>대형 고래 출현</Text>
           <Text style={{ fontFamily: theme.font.regular, color: theme.colors.text, marginTop: 4 }}>큰 거래가 지나가며 선물을 떨어뜨렸어요.</Text>
         </View>
       )}

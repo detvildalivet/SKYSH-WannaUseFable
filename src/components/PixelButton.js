@@ -5,7 +5,7 @@ import theme from "../theme";
 // 눌리면 그림자가 사라지며 살짝 내려앉는 아케이드풍 픽셀 버튼.
 export default function PixelButton({ title, onPress, color, textColor = "#fff", disabled, small, style }) {
   const [pressed, setPressed] = useState(false);
-  const bg = disabled ? theme.colors.border : color || theme.colors.upbitBlue;
+  const bg = disabled ? theme.colors.border : color || theme.colors.brand;
   const down = pressed && !disabled;
   return (
     <Pressable

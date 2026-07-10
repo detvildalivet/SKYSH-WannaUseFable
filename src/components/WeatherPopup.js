@@ -9,8 +9,8 @@ export function nowText() {
 
 export default function WeatherPopup({ message }) {
   return (
-    <View style={{ backgroundColor: "rgba(255,255,255,0.96)", borderRadius: theme.radius.md, padding: theme.spacing.md, borderWidth: 1, borderColor: theme.colors.upbitBlue, maxWidth: 220 }}>
-      <Text style={{ fontFamily: theme.font.bold, color: theme.colors.upbitBlue }}>{nowText()}</Text>
+    <View style={{ backgroundColor: "rgba(255,255,255,0.96)", borderRadius: theme.radius.md, padding: theme.spacing.md, borderWidth: 1, borderColor: theme.colors.brand, maxWidth: 220 }}>
+      <Text style={{ fontFamily: theme.font.bold, color: theme.colors.brand }}>{nowText()}</Text>
       <Text style={{ fontFamily: theme.font.regular, color: theme.colors.text, marginTop: 4 }}>{message}</Text>
     </View>
   );

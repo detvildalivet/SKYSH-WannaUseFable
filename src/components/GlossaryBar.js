@@ -12,7 +12,7 @@ export default function GlossaryBar() {
         {GLOSSARY.map((g) => (
           <Pressable key={g.term} onPress={() => setSel(g)}
             style={{ paddingVertical: 6, paddingHorizontal: 12, backgroundColor: "#fff", borderRadius: theme.pixel.radiusRound, borderWidth: 2, borderColor: theme.colors.ink, marginRight: 8 }}>
-            <Text style={{ fontFamily: theme.font.pixel, fontSize: 11, color: theme.colors.upbitBlue, includeFontPadding: false }}>{g.term}</Text>
+            <Text style={{ fontFamily: theme.font.pixel, fontSize: 11, color: theme.colors.brand, includeFontPadding: false }}>{g.term}</Text>
           </Pressable>
         ))}
       </ScrollView>

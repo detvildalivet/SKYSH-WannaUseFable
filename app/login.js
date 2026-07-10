@@ -64,12 +64,12 @@ export default function Login() {
           style={{
             fontFamily: theme.font.pixel,
             fontSize: theme.size.hero,
-            color: theme.colors.upbitBlue,
+            color: theme.colors.brand,
             marginBottom: theme.spacing.md,
             includeFontPadding: false,
           }}
         >
-          업비트 홈
+          Bitfly
         </Text>
         <Text
           style={{
@@ -84,7 +84,7 @@ export default function Login() {
         {isReg && (
           <>
             <Field
-              label="업비트 API Key (선택)"
+              label="Bitfly API Key (선택)"
               value={apiKey}
               onChangeText={setApiKey}
               placeholder="Access Key"

@@ -64,7 +64,7 @@ export default function Assets() {
           <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
             한도 사용률
           </Text>
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.upbitBlue, includeFontPadding: false }}>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.brand, includeFontPadding: false }}>
             {Math.round(usage * 100)}%
           </Text>
         </View>

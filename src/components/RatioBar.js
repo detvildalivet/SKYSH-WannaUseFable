@@ -18,7 +18,7 @@ export default function RatioBar({ ratio, color }) {
         style={{
           width: `${pct}%`,
           height: "100%",
-          backgroundColor: color || theme.colors.upbitBlue,
+          backgroundColor: color || theme.colors.brand,
         }}
       />
     </View>

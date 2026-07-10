@@ -1,4 +1,4 @@
-const { buy, sell, totalAssets, limitUsage } = require("../src/utils/wallet");
+const { buy, sell, totalAssets, limitUsage, holdingRate } = require("../src/utils/wallet");
 
 const base = () => ({ cashKRW: "1000000", initialLimit: "1000000", holdings: {}, trades: [] });
 
@@ -32,4 +32,17 @@ test("totalAssets = 현금 + 평가금액", () => {
 test("limitUsage = 투입비중", () => {
   let w = buy(base(), "KRW-DOGE", "100", "180").wallet; // 18000 투입
   expect(limitUsage(w)).toBeCloseTo(0.018);
+});
+
+test("holdingRate: 매수가와 현재가가 같으면 0% (본전 = 0% 기준선)", () => {
+  expect(holdingRate("180", "180")).toBe(0);
+});
+test("holdingRate: 매수가 대비 등락률 계산 (시장 24h 등락률과 무관)", () => {
+  expect(holdingRate("180", "198")).toBeCloseTo(0.1); // +10%
+  expect(holdingRate("200", "180")).toBeCloseTo(-0.1); // -10%
+});
+test("holdingRate: 매수 정보/현재가 없으면 0", () => {
+  expect(holdingRate(null, "180")).toBe(0);
+  expect(holdingRate("180", null)).toBe(0);
+  expect(holdingRate("0", "180")).toBe(0);
 });

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ScrollView, View, Text, Pressable, useWindowDimensions } from "react-native";
 import { useTicker } from "../../src/hooks/useTicker";
 import { useWallet } from "../../src/context/WalletContext";
+import { holdingRate } from "../../src/utils/wallet";
 import { COINS, ALL_MARKETS } from "../../src/data/coins";
 import { marketMood, marketAvg, kimchiSign, spriteSize } from "../../src/utils/market";
 import { pct } from "../../src/utils/format";
@@ -39,7 +40,7 @@ function HudPill({ label, value, color, onPress }) {
 
 export default function Garden() {
   const { width, height } = useWindowDimensions();
-  const { rates, tickers } = useTicker(ALL_MARKETS);
+  const { prices, rates, tickers } = useTicker(ALL_MARKETS);
   const { wallet, lastEvent, clearEvent } = useWallet();
   const [cat, setCat] = useState(false);
   const [catKey, setCatKey] = useState(0);
@@ -74,8 +75,15 @@ export default function Garden() {
   );
   const count = owned.length;
   const size = spriteSize(sceneW, count);
+  // 정원의 0% 기준선은 "내 매수가 대비 본전"을 뜻한다. Upbit의 signed_change_rate는
+  // 전일 종가 대비 시장 전체 등락률이라 매수 시점과 무관하므로, 레일 위치는 보유 코인의
+  // 평단가(avgBuy) 대비 현재가로 계산한 개인 손익률을 사용한다.
+  const heldRates = {};
+  for (const c of owned) {
+    heldRates[c.market] = holdingRate(wallet.holdings[c.market].avgBuy, prices[c.market]);
+  }
   // 보유 코인 중 최대 변동폭 — 트랙 스케일과 ±a% 안내선이 여기에 함께 맞춰진다.
-  const maxAbs = Math.max(MIN_MAX_ABS, ...owned.map((c) => Math.abs(rates[c.market] || 0)));
+  const maxAbs = Math.max(MIN_MAX_ABS, ...owned.map((c) => Math.abs(heldRates[c.market] || 0)));
 
   const avg = marketAvg(COINS.map((c) => rates[c.market] || 0));
   const mood = marketMood(COINS.map((c) => rates[c.market] || 0));
@@ -102,7 +110,7 @@ export default function Garden() {
             <Character
               key={coin.market}
               coin={coin}
-              rate={rates[coin.market] || 0}
+              rate={heldRates[coin.market] || 0}
               index={i}
               count={count}
               sceneWidth={sceneW}
@@ -152,7 +160,7 @@ export default function Garden() {
           <MarketCard
             key={coin.market}
             coin={coin}
-            rate={rates[coin.market] || 0}
+            rate={heldRates[coin.market] || 0}
             qty={wallet.holdings[coin.market].qty}
             onPress={() => setDetailCoin(coin)}
           />

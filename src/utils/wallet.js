@@ -56,6 +56,14 @@ function limitUsage(wallet) {
   return Math.max(0, Math.min(1, used / limit));
 }
 
+// 보유 코인의 등락률을 "내가 산 가격(avgBuy)" 기준으로 계산. Upbit의 signed_change_rate는
+// 전일 종가 대비 시장 전체 등락률이라 매수 시점과 무관 — 정원 화면의 0% 기준선은
+// "내 매수가 대비 본전"을 뜻해야 하므로 별도로 계산한다.
+function holdingRate(avgBuy, price) {
+  if (!avgBuy || cmp(avgBuy, "0") <= 0 || price == null) return 0;
+  return Number(div(sub(price, avgBuy), avgBuy));
+}
+
 function holdingRatios(wallet, priceMap) {
   const total = Number(totalAssets(wallet, priceMap)) || 1;
   const rows = [{ key: "CASH", label: "현금", ratio: Number(wallet.cashKRW) / total }];
@@ -66,4 +74,4 @@ function holdingRatios(wallet, priceMap) {
   return rows;
 }
 
-module.exports = { buy, sell, totalAssets, limitUsage, holdingRatios };
+module.exports = { buy, sell, totalAssets, limitUsage, holdingRatios, holdingRate };

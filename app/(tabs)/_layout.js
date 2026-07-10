@@ -66,6 +66,22 @@ export default function TabsLayout() {
           tabBarLabel: ({ focused }) => <TabLabel label="거래소" focused={focused} />,
         }}
       />
+      <Tabs.Screen
+        name="league"
+        options={{
+          title: "리그",
+          tabBarIcon: () => null,
+          tabBarLabel: ({ focused }) => <TabLabel label="리그" focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
+        name="games"
+        options={{
+          title: "미니게임",
+          tabBarIcon: () => null,
+          tabBarLabel: ({ focused }) => <TabLabel label="게임" focused={focused} />,
+        }}
+      />
     </Tabs>
   );
 }

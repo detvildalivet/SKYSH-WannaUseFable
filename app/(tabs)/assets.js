@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { ScrollView, View, Text, Alert } from "react-native";
+import { ScrollView, View, Text, Alert, Pressable } from "react-native";
+import { useRouter } from "expo-router";
 import { useTicker } from "../../src/hooks/useTicker";
 import { useWallet } from "../../src/context/WalletContext";
+import { useLeagueStandings } from "../../src/hooks/useLeagueStandings";
 import { totalAssets, limitUsage, holdingRatios } from "../../src/utils/wallet";
 import { ALL_MARKETS } from "../../src/data/coins";
 import { won } from "../../src/utils/format";
@@ -13,6 +15,7 @@ import Field from "../../src/components/Field";
 import theme from "../../src/theme";
 
 const PALETTE = ["#E03E3E", "#1565C0", "#7BBF53", "#D97706", "#093687", "#8B5CF6", "#999999"];
+const WEIGHT_LABEL = { small: "소형 리그", mid: "중형 리그", large: "대형 리그" };
 
 // 소액 보유(<1%)가 정수 반올림으로 0%에 묻혀 "현금 100%"처럼 보이는 문제를 막기 위해
 // 소수 첫째 자리까지 표시하고, 그래도 0.0%가 되는 극소 보유는 "<0.1%"로 표기한다.
@@ -31,8 +34,10 @@ function Card({ children }) {
 }
 
 export default function Assets() {
+  const router = useRouter();
   const { prices } = useTicker(ALL_MARKETS);
   const { wallet, setLimit } = useWallet();
+  const leagueInfo = useLeagueStandings();
   const [limitInput, setLimitInput] = useState("");
   if (!wallet) return null;
 
@@ -126,7 +131,44 @@ export default function Assets() {
         </Text>
       </Card>
 
-      {/* 블록 ③: 보유 비중 */}
+      {/* 블록 ③: 리그 요약 — 탭하면 리그 탭으로 이동 */}
+      {leagueInfo.ready && leagueInfo.hasLimit && (
+        <Pressable onPress={() => router.push("/(tabs)/league")}>
+          <Card>
+            {leagueInfo.needsNickname ? (
+              <>
+                <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.text, includeFontPadding: false }}>
+                  리그 참가하기
+                </Text>
+                <Text style={{ fontFamily: theme.font.regular, color: theme.colors.sub, marginTop: 4 }}>
+                  닉네임을 정하고 다른 투자자들과 순위를 겨뤄보세요. 탭해서 시작하기.
+                </Text>
+              </>
+            ) : (
+              <>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: theme.spacing.sm }}>
+                  <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.md, color: theme.colors.text, includeFontPadding: false }}>
+                    {WEIGHT_LABEL[leagueInfo.weightClass]}
+                  </Text>
+                  <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
+                    D-{leagueInfo.daysLeft}
+                  </Text>
+                </View>
+                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                  <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
+                    {leagueInfo.mine.rank}위 / {leagueInfo.standings.length}명
+                  </Text>
+                  <Text style={{ fontFamily: theme.font.bold, fontSize: theme.size.lg, color: theme.colors.brand }}>
+                    {leagueInfo.mine.totalScore}점
+                  </Text>
+                </View>
+              </>
+            )}
+          </Card>
+        </Pressable>
+      )}
+
+      {/* 블록 ④: 보유 비중 */}
       <Card>
         <Text
           style={{

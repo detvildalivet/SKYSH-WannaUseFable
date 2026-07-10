@@ -1,11 +1,15 @@
-import { ScrollView, View, Text } from "react-native";
+import { useState } from "react";
+import { ScrollView, View, Text, Alert } from "react-native";
 import { useTicker } from "../../src/hooks/useTicker";
 import { useWallet } from "../../src/context/WalletContext";
 import { totalAssets, limitUsage, holdingRatios } from "../../src/utils/wallet";
 import { ALL_MARKETS } from "../../src/data/coins";
 import { won } from "../../src/utils/format";
+import { MAX_LIMIT } from "../../src/utils/auth";
 import RatioBar from "../../src/components/RatioBar";
 import PixelFrame from "../../src/components/PixelFrame";
+import PixelButton from "../../src/components/PixelButton";
+import Field from "../../src/components/Field";
 import theme from "../../src/theme";
 
 const PALETTE = ["#E03E3E", "#1565C0", "#7BBF53", "#D97706", "#093687", "#8B5CF6", "#999999"];
@@ -28,47 +32,86 @@ function Card({ children }) {
 
 export default function Assets() {
   const { prices } = useTicker(ALL_MARKETS);
-  const { wallet } = useWallet();
+  const { wallet, setLimit } = useWallet();
+  const [limitInput, setLimitInput] = useState("");
   if (!wallet) return null;
 
   const total = totalAssets(wallet, prices);
   const usage = limitUsage(wallet);
   const ratios = holdingRatios(wallet, prices);
+  const hasLimit = Number(wallet.initialLimit) > 0;
+  const hasActivity = Object.keys(wallet.holdings).length > 0 || wallet.trades.length > 0;
+
+  function applyLimit() {
+    const n = Number(limitInput);
+    if (!limitInput || !isFinite(n) || n <= 0) return;
+    if (hasLimit && hasActivity) {
+      Alert.alert(
+        "투자 한도 재설정",
+        "한도를 재설정하면 보유 코인과 거래 내역이 모두 초기화됩니다. 계속할까요?",
+        [
+          { text: "취소", style: "cancel" },
+          { text: "재설정", style: "destructive", onPress: async () => { await setLimit(n); setLimitInput(""); } },
+        ]
+      );
+    } else {
+      setLimit(n);
+      setLimitInput("");
+    }
+  }
 
   return (
     <ScrollView
       style={{ backgroundColor: theme.colors.base }}
       contentContainerStyle={{ padding: theme.spacing.md }}
     >
-      {/* 블록 ①: 투자 한도 + 한도 사용률 */}
+      {/* 블록 ①: 투자 한도 설정/재설정 + 한도 사용률. 가입 시가 아니라 여기서 직접 설정한다. */}
       <Card>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            marginBottom: theme.spacing.md,
-          }}
-        >
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>투자 한도</Text>
-          <Text style={{ fontFamily: theme.font.bold, color: theme.colors.text }}>
-            {won(wallet.initialLimit)}
+        {hasLimit ? (
+          <>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                marginBottom: theme.spacing.md,
+              }}
+            >
+              <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>투자 한도</Text>
+              <Text style={{ fontFamily: theme.font.bold, color: theme.colors.text }}>
+                {won(wallet.initialLimit)}
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                marginBottom: 6,
+              }}
+            >
+              <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
+                한도 사용률
+              </Text>
+              <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.brand, includeFontPadding: false }}>
+                {Math.round(usage * 100)}%
+              </Text>
+            </View>
+            <RatioBar ratio={usage} />
+          </>
+        ) : (
+          <Text style={{ fontFamily: theme.font.regular, color: theme.colors.sub, marginBottom: theme.spacing.sm }}>
+            아직 투자 한도가 설정되지 않았습니다. 한도를 설정하면 그 금액이 가용현금으로 채워집니다.
           </Text>
+        )}
+        <View style={{ marginTop: theme.spacing.md }}>
+          <Field
+            label={hasLimit ? "한도 재설정 (원)" : "투자 한도 설정 (원)"}
+            value={limitInput}
+            onChangeText={setLimitInput}
+            keyboardType="number-pad"
+            placeholder={`최대 ${MAX_LIMIT.toLocaleString()}원`}
+          />
+          <PixelButton title={hasLimit ? "재설정" : "설정하기"} onPress={applyLimit} color={theme.colors.brand} />
         </View>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            marginBottom: 6,
-          }}
-        >
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
-            한도 사용률
-          </Text>
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.brand, includeFontPadding: false }}>
-            {Math.round(usage * 100)}%
-          </Text>
-        </View>
-        <RatioBar ratio={usage} />
       </Card>
 
       {/* 블록 ②: 가용현금(위 작게, sub 색) + 총자산(아래 볼드 large) — 한 카드에 통합 */}

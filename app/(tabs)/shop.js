@@ -13,13 +13,13 @@ import theme from "../../src/theme";
 export default function Shop() {
   const { prices, rates, tickers, offline } = useTicker(ALL_MARKETS);
   const { wallet, doBuy, doSell } = useWallet();
-  const { verifyPassword } = useAuth();
+  const { verifyPin } = useAuth();
   const [modal, setModal] = useState(null); // { coin, side }
   const [infoCoin, setInfoCoin] = useState(null);
 
   async function onConfirm({ qty, password }) {
-    const ok = await verifyPassword(password);
-    if (!ok) return { ok: false, error: "비밀번호가 일치하지 않습니다" };
+    const ok = await verifyPin(password);
+    if (!ok) return { ok: false, error: "PIN이 일치하지 않습니다" };
     const price = prices[modal.coin.market];
     return modal.side === "buy" ? doBuy(modal.coin.market, qty, price) : doSell(modal.coin.market, qty, price);
   }

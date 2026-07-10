@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import * as Crypto from "expo-crypto";
 import { getJSON, setJSON, remove } from "../store/storage";
-import { clampLimit, verify } from "../utils/auth";
+import { verify } from "../utils/auth";
 
 const AuthCtx = createContext(null);
 const AUTH_KEY = "auth", SESSION_KEY = "session";
@@ -25,20 +25,22 @@ export function AuthProvider({ children }) {
     })();
   }, []);
 
-  async function register({ apiKey, password, limit }) {
+  async function register({ email, password, pin }) {
     const passwordHash = await hash(password);
-    const acc = { apiKey, passwordHash, investLimit: clampLimit(limit), createdAt: Date.now() };
+    const pinHash = await hash(pin);
+    const acc = { email: email.trim().toLowerCase(), passwordHash, pinHash, createdAt: Date.now() };
     await setJSON(AUTH_KEY, acc);
     await setJSON(SESSION_KEY, { loggedIn: true });
     setAccount(acc); setLoggedIn(true);
     return acc;
   }
 
-  async function login(password) {
+  async function login({ email, password }) {
     const a = account || (await getJSON(AUTH_KEY));
     if (!a) return { ok: false, error: "가입 정보가 없습니다" };
+    if (String(email).trim().toLowerCase() !== a.email) return { ok: false, error: "이메일 또는 비밀번호가 일치하지 않습니다" };
     const h = await hash(password);
-    if (!verify(h, a.passwordHash)) return { ok: false, error: "비밀번호가 일치하지 않습니다" };
+    if (!verify(h, a.passwordHash)) return { ok: false, error: "이메일 또는 비밀번호가 일치하지 않습니다" };
     await setJSON(SESSION_KEY, { loggedIn: true });
     setAccount(a); setLoggedIn(true);
     return { ok: true };
@@ -49,14 +51,14 @@ export function AuthProvider({ children }) {
     setLoggedIn(false);
   }
 
-  async function verifyPassword(password) {
+  async function verifyPin(pin) {
     const a = account || (await getJSON(AUTH_KEY));
     if (!a) return false;
-    return verify(await hash(password), a.passwordHash);
+    return verify(await hash(pin), a.pinHash);
   }
 
   return (
-    <AuthCtx.Provider value={{ ready, hasAccount: Boolean(account), loggedIn, account, register, login, logout, verifyPassword }}>
+    <AuthCtx.Provider value={{ ready, hasAccount: Boolean(account), loggedIn, account, register, login, logout, verifyPin }}>
       {children}
     </AuthCtx.Provider>
   );

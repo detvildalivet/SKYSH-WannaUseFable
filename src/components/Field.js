@@ -13,7 +13,7 @@ export default function Field({ label, hint, error, style, ...props }) {
           {
             borderWidth: 2,
             borderColor: error ? theme.colors.up : theme.colors.ink,
-            borderRadius: theme.pixel.radius,
+            borderRadius: theme.pixel.radiusRound,
             padding: theme.spacing.md,
             fontFamily: theme.font.regular,
             color: theme.colors.text,

@@ -80,8 +80,8 @@ export default function TradeModal({ visible, coin, side, price, holdingQty, cas
             <Text style={{ fontFamily: theme.font.bold, color: theme.colors.text, fontSize: theme.size.md }}>{won(total)}</Text>
           </View>
 
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, marginBottom: 4, includeFontPadding: false }}>비밀번호</Text>
-          <TextInput value={pw} onChangeText={setPw} secureTextEntry keyboardType="number-pad" maxLength={6} placeholder="가입시 설정한 비밀번호"
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, marginBottom: 4, includeFontPadding: false }}>결제 PIN</Text>
+          <TextInput value={pw} onChangeText={setPw} secureTextEntry keyboardType="number-pad" maxLength={6} placeholder="가입시 설정한 PIN"
             placeholderTextColor={theme.colors.sub} style={[inputStyle, { marginBottom: theme.spacing.md }]} />
 
           {err ? <Text style={{ color: theme.colors.up, fontFamily: theme.font.regular, marginBottom: 8 }}>{err}</Text> : null}

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { getJSON, setJSON } from "../store/storage";
 import { buy, sell } from "../utils/wallet";
+import { clampLimit } from "../utils/auth";
 import { THRESHOLDS } from "../data/coins";
 
 const WalletCtx = createContext(null);
@@ -17,9 +18,17 @@ export function WalletProvider({ children }) {
 
   async function persist(w) { setWallet(w); await setJSON(WALLET_KEY, w); }
 
-  async function seed(limit) {
-    const existing = await getJSON(WALLET_KEY);
-    if (existing) { setWallet(existing); return existing; }
+  // 회원가입 직후 지갑을 빈 상태로 초기화(투자 한도는 자산 탭에서 따로 설정).
+  async function resetWallet() {
+    const w = { cashKRW: "0", initialLimit: "0", holdings: {}, trades: [] };
+    await persist(w);
+    return w;
+  }
+
+  // 자산 탭에서 투자 한도를 설정/재설정. 재설정 시 보유 코인·거래내역도 함께 초기화된다
+  // (UI에서 재설정 전에 Alert로 확인을 받는다).
+  async function setLimit(amount) {
+    const limit = clampLimit(amount);
     const w = { cashKRW: String(limit), initialLimit: String(limit), holdings: {}, trades: [] };
     await persist(w);
     return w;
@@ -55,7 +64,7 @@ export function WalletProvider({ children }) {
   function clearEvent() { setLastEvent(null); }
 
   return (
-    <WalletCtx.Provider value={{ ready, wallet, seed, doBuy, doSell, lastEvent, clearEvent }}>
+    <WalletCtx.Provider value={{ ready, wallet, resetWallet, setLimit, doBuy, doSell, lastEvent, clearEvent }}>
       {children}
     </WalletCtx.Provider>
   );

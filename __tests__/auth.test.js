@@ -1,4 +1,4 @@
-const { clampLimit, isValidPassword, verify } = require("../src/utils/auth");
+const { clampLimit, isValidPassword, isValidEmail, isValidLoginPassword, verify } = require("../src/utils/auth");
 
 test("500만 초과 클램프", () => {
   expect(clampLimit(9000000)).toBe(5000000);
@@ -16,4 +16,16 @@ test("비번 4~6자리 숫자만 유효", () => {
 test("해시 일치 검증", () => {
   expect(verify("abc", "abc")).toBe(true);
   expect(verify("abc", "xyz")).toBe(false);
+});
+test("이메일 형식 검증", () => {
+  expect(isValidEmail("a@b.com")).toBe(true);
+  expect(isValidEmail("a.b@c.co.kr")).toBe(true);
+  expect(isValidEmail("a@b")).toBe(false);
+  expect(isValidEmail("ab.com")).toBe(false);
+  expect(isValidEmail("")).toBe(false);
+});
+test("로그인 비밀번호 6자 이상", () => {
+  expect(isValidLoginPassword("abcdef")).toBe(true);
+  expect(isValidLoginPassword("abcde")).toBe(false);
+  expect(isValidLoginPassword("")).toBe(false);
 });

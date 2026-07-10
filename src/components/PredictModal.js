@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import { Modal, View, Text, Image, Pressable } from "react-native";
 import { useMiniGame } from "../context/MiniGameContext";
 import { useTicker } from "../hooks/useTicker";
-import { leadingCoin, slotOf, DEFENSE_COST } from "../utils/predict";
+import { leadingCoin, slotOf, voteStats, DEFENSE_COST } from "../utils/predict";
 import { COINS, ALL_MARKETS } from "../data/coins";
-import { pct } from "../utils/format";
+import { pct, ratioPct } from "../utils/format";
 import PixelButton from "./PixelButton";
 import theme from "../theme";
 
@@ -48,9 +48,32 @@ function RoundStatus({ round }) {
   );
 }
 
+// 참여를 마친 회차에만(herding 방지) 보여주는 상승/하락 투표 현황. 백엔드가 없어 실제 집계는
+// 불가능하므로 회차 시드로 그럴듯하게 흉내낸다(utils/predict.voteStats) — 초보자에게 "다른
+// 사람들은 어떻게 예측했는지" 참고 정보를 준다.
+function VoteStatusBar({ round, slot, rate }) {
+  const stats = voteStats(round.day, slot, round.entryMarket, rate);
+  return (
+    <View style={{ marginTop: 6 }}>
+      <View
+        style={{
+          flexDirection: "row", height: 14, borderWidth: 2, borderColor: theme.colors.ink,
+          borderRadius: theme.pixel.radiusRound, overflow: "hidden", marginBottom: 4,
+        }}
+      >
+        <View style={{ flex: Math.max(0.0001, stats.up), backgroundColor: theme.colors.up }} />
+        <View style={{ flex: Math.max(0.0001, stats.down), backgroundColor: theme.colors.down }} />
+      </View>
+      <Text style={{ fontFamily: theme.font.regular, fontSize: theme.size.xs, color: theme.colors.sub }}>
+        상승 {ratioPct(stats.up)} · 하락 {ratioPct(stats.down)} · {stats.participants}명 참여 · 당신의 선택: {round.pick === "up" ? "상승" : "하락"}
+      </Text>
+    </View>
+  );
+}
+
 export default function PredictModal({ visible, onClose }) {
   const { points, predict, submitPrediction, resolvePending, buyDefense } = useMiniGame();
-  const { prices, tickers } = useTicker(ALL_MARKETS);
+  const { prices, rates, tickers } = useTicker(ALL_MARKETS);
 
   // 화면을 여는 순간 정산 시각이 지난 회차가 있으면 그때의 최신가로 정산한다.
   useEffect(() => {
@@ -99,6 +122,7 @@ export default function PredictModal({ visible, onClose }) {
                 {SLOT_LABEL[s]} 회차
               </Text>
               <RoundStatus round={predict[s]} />
+              {predict[s] && <VoteStatusBar round={predict[s]} slot={s} rate={rates[predict[s].entryMarket]} />}
             </View>
           ))}
 

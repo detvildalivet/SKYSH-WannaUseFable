@@ -1,6 +1,6 @@
 const {
   leadingCoin, slotOf, resolveAt, resolvePrediction, streakReward, DEFENSE_COST,
-  freshPredictState, applyPrediction, resolvePredictions, applyDefensePurchase,
+  freshPredictState, applyPrediction, resolvePredictions, applyDefensePurchase, voteStats,
 } = require("../src/utils/predict");
 
 const DAY = "2026-07-10";
@@ -175,4 +175,37 @@ test("applyDefensePurchase: 포인트를 소모하고 방어권 1개 추가", ()
 test("applyDefensePurchase: 포인트 부족하면 거부", () => {
   const r = applyDefensePurchase(freshPredictState(), 0);
   expect(r.ok).toBe(false);
+});
+
+test("voteStats: 동일 (day, slot, market, rate) → 동일 결과(결정론)", () => {
+  const a = voteStats(DAY, "am", MARKET, 0.02);
+  const b = voteStats(DAY, "am", MARKET, 0.02);
+  expect(a).toEqual(b);
+});
+test("voteStats: 상승/하락 비중의 합은 1", () => {
+  const s = voteStats(DAY, "am", MARKET, 0.02);
+  expect(s.up + s.down).toBeCloseTo(1);
+});
+test("voteStats: 상승 비중은 [0.15, 0.85] 범위를 벗어나지 않는다", () => {
+  const flat = voteStats(DAY, "am", MARKET, 0);
+  expect(flat.up).toBeGreaterThanOrEqual(0.15);
+  expect(flat.up).toBeLessThanOrEqual(0.85);
+  const extremeUp = voteStats(DAY, "am", MARKET, 999);
+  expect(extremeUp.up).toBeLessThanOrEqual(0.85);
+  const extremeDown = voteStats(DAY, "am", MARKET, -999);
+  expect(extremeDown.up).toBeGreaterThanOrEqual(0.15);
+});
+test("voteStats: 실제 등락률이 높을수록 상승 비중도 높아진다", () => {
+  const up = voteStats(DAY, "am", MARKET, 0.1).up;
+  const down = voteStats(DAY, "am", MARKET, -0.1).up;
+  expect(up).toBeGreaterThan(down);
+});
+test("voteStats: 참가자 수는 양수", () => {
+  const s = voteStats(DAY, "am", MARKET, 0.02);
+  expect(s.participants).toBeGreaterThan(0);
+});
+test("voteStats: 회차(day/slot/market)가 다르면 결과도 달라짐", () => {
+  const a = voteStats(DAY, "am", MARKET, 0.02);
+  const b = voteStats(DAY, "pm", MARKET, 0.02);
+  expect(a).not.toEqual(b);
 });

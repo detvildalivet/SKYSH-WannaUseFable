@@ -6,24 +6,17 @@ import { useWallet } from "../../src/context/WalletContext";
 import { useLeagueStandings } from "../../src/hooks/useLeagueStandings";
 import { totalAssets, limitUsage, holdingRatios } from "../../src/utils/wallet";
 import { ALL_MARKETS } from "../../src/data/coins";
-import { won } from "../../src/utils/format";
+import { won, ratioPct } from "../../src/utils/format";
 import { MAX_LIMIT } from "../../src/utils/auth";
 import RatioBar from "../../src/components/RatioBar";
 import PixelFrame from "../../src/components/PixelFrame";
 import PixelButton from "../../src/components/PixelButton";
 import Field from "../../src/components/Field";
+import StopLossModal from "../../src/components/StopLossModal";
 import theme from "../../src/theme";
 
 const PALETTE = ["#E03E3E", "#1565C0", "#7BBF53", "#D97706", "#093687", "#8B5CF6", "#999999"];
 const WEIGHT_LABEL = { small: "소형 리그", mid: "중형 리그", large: "대형 리그" };
-
-// 소액 보유(<1%)가 정수 반올림으로 0%에 묻혀 "현금 100%"처럼 보이는 문제를 막기 위해
-// 소수 첫째 자리까지 표시하고, 그래도 0.0%가 되는 극소 보유는 "<0.1%"로 표기한다.
-function fmtRatio(ratio) {
-  const pct = ratio * 100;
-  if (ratio > 0 && pct < 0.1) return "<0.1%";
-  return pct.toFixed(1) + "%";
-}
 
 function Card({ children }) {
   return (
@@ -39,6 +32,7 @@ export default function Assets() {
   const { wallet, setLimit } = useWallet();
   const leagueInfo = useLeagueStandings();
   const [limitInput, setLimitInput] = useState("");
+  const [stopLossMarket, setStopLossMarket] = useState(null);
   if (!wallet) return null;
 
   const total = totalAssets(wallet, prices);
@@ -202,25 +196,52 @@ export default function Assets() {
             />
           ))}
         </View>
-        {ratios.map((r, i) => (
-          <View
-            key={r.key}
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              marginBottom: 4,
-            }}
-          >
-            <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.text, includeFontPadding: false }}>
-              <Text style={{ color: PALETTE[i % PALETTE.length] }}>{"■ "}</Text>
-              {r.label}
-            </Text>
-            <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
-              {fmtRatio(r.ratio)}
-            </Text>
-          </View>
-        ))}
+        {ratios.map((r, i) => {
+          const isCoin = r.key !== "CASH";
+          const stopLoss = isCoin ? wallet.stopLoss && wallet.stopLoss[r.key] : null;
+          const row = (
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 4,
+              }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.text, includeFontPadding: false }}>
+                  <Text style={{ color: PALETTE[i % PALETTE.length] }}>{"■ "}</Text>
+                  {r.label}
+                </Text>
+                {stopLoss ? (
+                  <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.xs, color: theme.colors.warn, marginLeft: 6, includeFontPadding: false }}>
+                    자동손절 -{Math.round(stopLoss * 100)}%
+                  </Text>
+                ) : null}
+              </View>
+              <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
+                {ratioPct(r.ratio)}
+              </Text>
+            </View>
+          );
+          return isCoin ? (
+            <Pressable key={r.key} onPress={() => setStopLossMarket(r.key)}>
+              {row}
+            </Pressable>
+          ) : (
+            <View key={r.key}>{row}</View>
+          );
+        })}
       </Card>
+      <Text style={{ fontFamily: theme.font.regular, color: theme.colors.sub, marginTop: -theme.spacing.sm, marginBottom: theme.spacing.md }}>
+        보유 코인을 탭하면 자동손절을 설정할 수 있어요.
+      </Text>
+
+      <StopLossModal
+        visible={Boolean(stopLossMarket)}
+        market={stopLossMarket}
+        onClose={() => setStopLossMarket(null)}
+      />
     </ScrollView>
   );
 }

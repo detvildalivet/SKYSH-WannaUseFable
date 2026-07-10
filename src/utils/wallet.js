@@ -1,7 +1,7 @@
 const { add, sub, mul, div, cmp, gte } = require("./decimal");
 
 function clone(w) {
-  return { ...w, holdings: { ...w.holdings }, trades: [...w.trades] };
+  return { ...w, holdings: { ...w.holdings }, trades: [...w.trades], stopLoss: { ...(w.stopLoss || {}) } };
 }
 
 function buy(wallet, market, qty, price) {
@@ -33,6 +33,7 @@ function sell(wallet, market, qty, price) {
   const remain = sub(h.qty, qty);
   if (cmp(remain, "0") <= 0) {
     delete w.holdings[market];
+    if (w.stopLoss) delete w.stopLoss[market]; // 보유가 없어졌으니 손절 설정도 함께 정리
   } else {
     w.holdings[market] = { qty: remain, avgBuy: h.avgBuy };
   }
@@ -74,4 +75,23 @@ function holdingRatios(wallet, priceMap) {
   return rows;
 }
 
-module.exports = { buy, sell, totalAssets, limitUsage, holdingRatios, holdingRate };
+// wallet.stopLoss: { [market]: 임계치(0~1, "매수가 대비 이만큼 떨어지면 판다") }.
+// 임계치가 설정되어 있고, 그 코인의 현재가가 있으며(0보다 큼), 매수가 대비 하락률이
+// 임계치 이상인 보유를 모두 찾는다. 실제 매도는 호출측(WalletContext)이 sell()로 수행한다.
+function stopLossTriggers(wallet, priceMap) {
+  const stopLoss = wallet.stopLoss || {};
+  const triggers = [];
+  for (const [market, threshold] of Object.entries(stopLoss)) {
+    const h = wallet.holdings[market];
+    if (!h) continue;
+    const price = priceMap && priceMap[market];
+    if (price == null || Number(price) <= 0) continue;
+    const rate = holdingRate(h.avgBuy, price);
+    if (rate <= -Math.abs(Number(threshold) || 0)) {
+      triggers.push({ market, qty: h.qty, price });
+    }
+  }
+  return triggers;
+}
+
+module.exports = { buy, sell, totalAssets, limitUsage, holdingRatios, holdingRate, stopLossTriggers };

@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { ScrollView, View, Text, Pressable, useWindowDimensions } from "react-native";
 import { useTicker } from "../../src/hooks/useTicker";
 import { useWallet } from "../../src/context/WalletContext";
+import { useMiniGame } from "../../src/context/MiniGameContext";
 import { holdingRate } from "../../src/utils/wallet";
+import { slotOf, voteStats } from "../../src/utils/predict";
 import { COINS, ALL_MARKETS } from "../../src/data/coins";
 import { marketMood, marketAvg, kimchiSign, spriteSize } from "../../src/utils/market";
 import { pct } from "../../src/utils/format";
+import PixelFrame from "../../src/components/PixelFrame";
 import GardenScene from "../../src/components/GardenScene";
 import Weather from "../../src/components/Weather";
 import GuideBlocks from "../../src/components/GuideBlocks";
@@ -15,6 +18,7 @@ import CatPicnic from "../../src/components/CatPicnic";
 import BalloonWhale from "../../src/components/BalloonWhale";
 import MarketCard from "../../src/components/MarketCard";
 import CoinInfoModal from "../../src/components/CoinInfoModal";
+import PredictModal from "../../src/components/PredictModal";
 import ThinkingTooltip from "../../src/components/ThinkingTooltip";
 import { GLOSSARY } from "../../src/data/glossary";
 import theme from "../../src/theme";
@@ -38,15 +42,49 @@ function HudPill({ label, value, color, onPress }) {
   );
 }
 
+// 오늘 참여한 예측 회차의 상승/하락 투표 현황. 정원 씬 위에 겹쳐 그리면(이전 시도) 눈에 안
+// 띄고 다른 오브젝트와 부딪히니, 헤더 바로 아래에 전체 너비 배너로 독립시켜 씬보다 먼저 보이게
+// 한다. 참여 전에는 렌더하지 않는다(round가 없으면 null) — 투표해야만 나타나는 보상 정보.
+function PredictStatusBar({ round, slot, rate, onPress }) {
+  const stats = voteStats(round.day, slot, round.entryMarket, rate);
+  return (
+    <Pressable onPress={onPress} style={{ marginBottom: theme.spacing.sm }}>
+      <PixelFrame style={{ padding: theme.spacing.sm }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.text, includeFontPadding: false }}>
+            📊 예측 현황
+          </Text>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, includeFontPadding: false }}>
+            <Text style={{ color: theme.colors.up }}>상승 {Math.round(stats.up * 100)}%</Text>
+            <Text style={{ color: theme.colors.sub }}>  ·  </Text>
+            <Text style={{ color: theme.colors.down }}>하락 {Math.round(stats.down * 100)}%</Text>
+          </Text>
+        </View>
+        <View
+          style={{
+            flexDirection: "row", height: 10, borderRadius: theme.pixel.radiusRound,
+            overflow: "hidden", borderWidth: theme.pixel.border, borderColor: theme.colors.ink,
+          }}
+        >
+          <View style={{ flex: Math.max(0.0001, stats.up), backgroundColor: theme.colors.up }} />
+          <View style={{ flex: Math.max(0.0001, stats.down), backgroundColor: theme.colors.down }} />
+        </View>
+      </PixelFrame>
+    </Pressable>
+  );
+}
+
 export default function Garden() {
   const { width, height } = useWindowDimensions();
   const { prices, rates, tickers } = useTicker(ALL_MARKETS);
   const { wallet, lastEvent, clearEvent } = useWallet();
+  const { predict } = useMiniGame();
   const [cat, setCat] = useState(false);
   const [catKey, setCatKey] = useState(0);
   const [whale, setWhale] = useState(false);
   const [detailCoin, setDetailCoin] = useState(null);
   const [showKimpInfo, setShowKimpInfo] = useState(false);
+  const [predictOpen, setPredictOpen] = useState(false);
   const catTimer = useRef(null);
 
   useEffect(() => {
@@ -90,8 +128,20 @@ export default function Garden() {
   const usdtRate = rates["KRW-USDT"] || 0;
   const kimp = kimchiSign(usdtRate);
 
+  const predictSlot = slotOf(Date.now());
+  const predictRound = predict && predict[predictSlot];
+
   return (
     <ScrollView style={{ backgroundColor: theme.colors.base }} contentContainerStyle={{ padding: theme.spacing.md }}>
+      {predictRound && (
+        <PredictStatusBar
+          round={predictRound}
+          slot={predictSlot}
+          rate={rates[predictRound.entryMarket]}
+          onPress={() => setPredictOpen(true)}
+        />
+      )}
+
       <View style={{ width: sceneW }}>
         <GardenScene height={sceneH} mood={mood}>
           <GuideBlocks
@@ -174,6 +224,8 @@ export default function Garden() {
         holding={detailCoin ? wallet?.holdings[detailCoin.market] : null}
         onClose={() => setDetailCoin(null)}
       />
+
+      <PredictModal visible={predictOpen} onClose={() => setPredictOpen(false)} />
     </ScrollView>
   );
 }

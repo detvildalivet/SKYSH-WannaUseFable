@@ -1,4 +1,4 @@
-const { won, coinPrice } = require("../src/utils/format");
+const { won, coinPrice, ratioPct } = require("../src/utils/format");
 
 test("won: 정수 금액은 그대로 원화 표기", () => {
   expect(won(1234567)).toBe("1,234,567원");
@@ -25,4 +25,13 @@ test("coinPrice: 0/무효값은 0원", () => {
   expect(coinPrice(0)).toBe("0원");
   expect(coinPrice(null)).toBe("0원");
   expect(coinPrice(undefined)).toBe("0원");
+});
+
+test("ratioPct: 소수 첫째 자리까지 퍼센트로 표기", () => {
+  expect(ratioPct(0.453)).toBe("45.3%");
+  expect(ratioPct(1)).toBe("100.0%");
+  expect(ratioPct(0)).toBe("0.0%");
+});
+test("ratioPct: 반올림하면 0.0%가 되는 극소 보유는 <0.1%로 표기", () => {
+  expect(ratioPct(0.0001)).toBe("<0.1%");
 });

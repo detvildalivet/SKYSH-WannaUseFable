@@ -21,3 +21,12 @@ export function coinPrice(n) {
   if (dp > 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
   return s + "원";
 }
+
+// 비중(0~1) 표기. 소액 보유(<1%)가 정수 반올림으로 0%에 묻혀 "현금 100%"처럼 보이는
+// 문제를 막기 위해 소수 첫째 자리까지 표시하고, 그래도 0.0%가 되는 극소 보유는
+// "<0.1%"로 표기한다.
+export function ratioPct(ratio) {
+  const v = ratio * 100;
+  if (ratio > 0 && v < 0.1) return "<0.1%";
+  return v.toFixed(1) + "%";
+}

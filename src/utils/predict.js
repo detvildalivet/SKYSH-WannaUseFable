@@ -6,6 +6,7 @@
 //   - 오후 회차(pm)는 다음날 자정(=다음날 오전 시작)에 결과가 공개된다.
 // 백엔드가 없는 로컬 데모라 "정확히 그 시각의 가격"을 저장해둘 수는 없고, resolveAt이
 // 지난 뒤 앱을 열었을 때 그 순간의 최신가로 근사해 정산한다.
+const { hashSeed, mulberry32 } = require("./prng");
 
 // 24h 거래대금(accTradePrice24h)이 가장 큰 코인을 그날의 "대장주"로 선정.
 // tickers는 useTicker()의 tickers(=market→{price,rate,accTradePrice24h,...}), 값이 없으면 0 취급.
@@ -119,8 +120,22 @@ function applyDefensePurchase(predictState, points) {
   return { ok: true, predict: { ...predictState, tickets: predictState.tickets + 1 }, pointsSpent: DEFENSE_COST };
 }
 
+// 회차(day, slot, market)별로 안정적인 상승/하락 투표 현황을 만든다(백엔드가 없어 실제
+// 집계는 불가능 — 시드로 그럴듯하게 흉내낸다). 실제 등락률(rate)로 살짝 편향을 줘서
+// "시장이 오르는 중이면 상승 쪽이 좀 더 많다"는 느낌을 준다. 투표를 마친 뒤에만 공개해
+// 사용자가 자신의 선택을 먼저 하도록 유도한다(herding 방지).
+function voteStats(day, slot, market, rate) {
+  const rng = mulberry32(hashSeed(`${day}:${slot}:${market}`));
+  const base = 0.3 + rng() * 0.4; // 0.30~0.70
+  const r = Number(rate) || 0;
+  const nudge = Math.max(-1, Math.min(1, r * 5)) * 0.15; // rate ±20%p에서 포화
+  const up = Math.max(0.15, Math.min(0.85, base + nudge));
+  const participants = 200 + Math.floor(rng() * 800);
+  return { up, down: 1 - up, participants };
+}
+
 module.exports = {
   leadingCoin, slotOf, resolveAt, resolvePrediction, streakReward,
-  freshPredictState, applyPrediction, resolvePredictions, applyDefensePurchase,
+  freshPredictState, applyPrediction, resolvePredictions, applyDefensePurchase, voteStats,
   DEFENSE_COST, ACTIVITY_POINTS,
 };

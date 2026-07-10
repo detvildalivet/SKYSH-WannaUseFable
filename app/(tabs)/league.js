@@ -1,12 +1,18 @@
 import { useState } from "react";
-import { ScrollView, View, Text } from "react-native";
+import { ScrollView, View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { useLeague } from "../../src/context/LeagueContext";
 import { useLeagueStandings } from "../../src/hooks/useLeagueStandings";
+import { useWallet } from "../../src/context/WalletContext";
+import { useTicker } from "../../src/hooks/useTicker";
+import { holdingRatios } from "../../src/utils/wallet";
+import { botPortfolio } from "../../src/data/bots";
+import { COINS, ALL_MARKETS } from "../../src/data/coins";
 import { pct } from "../../src/utils/format";
 import PixelFrame from "../../src/components/PixelFrame";
 import PixelButton from "../../src/components/PixelButton";
 import Field from "../../src/components/Field";
+import PortfolioModal from "../../src/components/PortfolioModal";
 import theme from "../../src/theme";
 
 const WEIGHT_LABEL = { small: "소형 리그", mid: "중형 리그", large: "대형 리그" };
@@ -33,11 +39,52 @@ function Row({ label, value, valueColor }) {
   );
 }
 
+// 리더보드 행: 닉네임에 밑줄 + 끝에 ›를 붙여 "탭하면 포트폴리오가 열린다"는 걸 시각적으로
+// 드러낸다(단순 텍스트 목록처럼 보이면 아무도 탭해볼 생각을 안 하기 때문). 눌렀을 때도
+// 배경이 살짝 눌리는 피드백을 줘 실제로 반응하는 요소라는 확신을 준다.
+function LeaderboardRow({ rank, nickname, isUser, value, onPress }) {
+  const nameColor = isUser ? theme.colors.brand : theme.colors.text;
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        paddingVertical: 6,
+        paddingHorizontal: 8,
+        marginHorizontal: -8,
+        marginBottom: 2,
+        borderRadius: theme.pixel.radiusRound,
+        backgroundColor: pressed ? theme.colors.base : "transparent",
+      })}
+    >
+      <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
+        {rank}위{"  "}
+        <Text style={{ color: nameColor, textDecorationLine: "underline" }}>
+          {nickname}{isUser ? " (나)" : ""}
+        </Text>
+      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: nameColor, includeFontPadding: false, marginRight: 6 }}>
+          {value}점
+        </Text>
+        <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.md, color: theme.colors.sub, includeFontPadding: false }}>
+          ›
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
 export default function League() {
   const router = useRouter();
   const { league, setNickname } = useLeague();
   const { ready, hasLimit, needsNickname, weightClass, daysLeft, standings, mine, lastSeason } = useLeagueStandings();
+  const { wallet } = useWallet();
+  const { prices } = useTicker(ALL_MARKETS);
   const [nicknameInput, setNicknameInput] = useState("");
+  const [selected, setSelected] = useState(null);
 
   if (!ready) return null;
 
@@ -139,20 +186,21 @@ export default function League() {
           리더보드
         </Text>
         {standings.slice(0, LEADERBOARD_LIMIT).map((s) => (
-          <Row
+          <LeaderboardRow
             key={s.rank}
-            label={`${s.rank}위  ${s.nickname}${s.isUser ? " (나)" : ""}`}
-            value={`${s.totalScore}점`}
-            valueColor={s.isUser ? theme.colors.brand : theme.colors.text}
+            rank={s.rank}
+            nickname={s.nickname}
+            isUser={s.isUser}
+            value={s.totalScore}
+            onPress={() => setSelected(s)}
           />
         ))}
         {mine.rank > LEADERBOARD_LIMIT && (
-          <Row
-            label={`${mine.rank}위  ${mine.nickname} (나)`}
-            value={`${mine.totalScore}점`}
-            valueColor={theme.colors.brand}
-          />
+          <LeaderboardRow rank={mine.rank} nickname={mine.nickname} isUser value={mine.totalScore} onPress={() => setSelected(mine)} />
         )}
+        <Text style={{ fontFamily: theme.font.regular, color: theme.colors.sub, marginTop: 4 }}>
+          랭커를 탭하면 참고용 포트폴리오를 볼 수 있어요.
+        </Text>
       </Card>
 
       {/* 지난 시즌 기록 (제한 노출) */}
@@ -171,6 +219,22 @@ export default function League() {
         </Text>
         <PixelButton title="미니게임 하러 가기" onPress={() => router.push("/(tabs)/games")} color={theme.colors.warn} />
       </Card>
+
+      <PortfolioModal
+        visible={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        nickname={selected && selected.nickname}
+        rank={selected && selected.rank}
+        returnPct={selected && selected.returnPct}
+        isUser={selected && selected.isUser}
+        ratios={
+          selected
+            ? selected.isUser
+              ? holdingRatios(wallet, prices)
+              : botPortfolio(league.season.id, selected.nickname, COINS)
+            : null
+        }
+      />
     </ScrollView>
   );
 }

@@ -27,6 +27,7 @@ import PredictModal from "../../src/components/PredictModal";
 import IntelModal from "../../src/components/IntelModal";
 import IntelCollection from "../../src/components/IntelCollection";
 import ThinkingTooltip from "../../src/components/ThinkingTooltip";
+import WeatherChartModal from "../../src/components/WeatherChartModal";
 import { GLOSSARY } from "../../src/data/glossary";
 import theme from "../../src/theme";
 
@@ -113,6 +114,7 @@ export default function Garden() {
   const [whale, setWhale] = useState(false);
   const [detailCoin, setDetailCoin] = useState(null);
   const [showKimpInfo, setShowKimpInfo] = useState(false);
+  const [showWeatherInfo, setShowWeatherInfo] = useState(false);
   const [predictOpen, setPredictOpen] = useState(false);
   const [intelOpen, setIntelOpen] = useState(false);
   const [groundSize, setGroundSize] = useState({ w: 0, h: 0 });
@@ -171,6 +173,8 @@ export default function Garden() {
     <ScrollView style={{ backgroundColor: theme.colors.base }} contentContainerStyle={{ padding: theme.spacing.md }}>
       {intelToday && !intelReadToday && <IntelBanner onPress={() => setIntelOpen(true)} />}
 
+      <IntelCollection />
+
       {predictRound && (
         <PredictStatusBar
           round={predictRound}
@@ -180,10 +184,13 @@ export default function Garden() {
         />
       )}
 
-      <IntelCollection />
-
       <View style={{ width: sceneW }}>
-        <VillageScene width={sceneW} height={sceneH} weather={tier}>
+        <VillageScene
+          width={sceneW}
+          height={sceneH}
+          weather={tier}
+          skyOverlay={<Weather tier={tier} />}
+        >
           <View
             style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
             onLayout={(e) => setGroundSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
@@ -209,14 +216,13 @@ export default function Garden() {
           </View>
         </VillageScene>
 
-        <Weather tier={tier} size={{ width: sceneW, height: sceneH }} />
         {cat && <CatPicnic key={catKey} width={sceneW} railTop={sceneH - 40} sprite={mewSprite} onDone={() => setCat(false)} />}
         {whale && <BalloonWhale width={sceneW} onDone={() => setWhale(false)} />}
       </View>
 
       {/* 시장 평균 · 김프 — 김프는 눌러서 용어 설명 */}
       <View style={{ flexDirection: "row", marginTop: theme.spacing.sm, gap: theme.spacing.lg }}>
-        <HudPill label="시장 평균" value={pct(avg)} color={avg >= 0 ? theme.colors.up : theme.colors.down} />
+        <HudPill label="시장 평균" value={pct(avg)} color={avg >= 0 ? theme.colors.up : theme.colors.down} onPress={() => setShowWeatherInfo(true)} />
         <HudPill label="김프" value={pct(usdtRate)} color={usdtRate >= 0 ? theme.colors.up : theme.colors.down} onPress={() => setShowKimpInfo(true)} />
       </View>
 
@@ -226,6 +232,7 @@ export default function Garden() {
         desc={kimpEntry?.desc}
         onClose={() => setShowKimpInfo(false)}
       />
+      <WeatherChartModal visible={showWeatherInfo} currentKey={tier.key} onClose={() => setShowWeatherInfo(false)} />
 
       {/* 경계선 — 마을 씬과 코인 정보 목록을 자연스럽게 구분 */}
       <View style={{ height: 3, backgroundColor: theme.colors.ink, marginTop: theme.spacing.lg, borderRadius: 2 }} />

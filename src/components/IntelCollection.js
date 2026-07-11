@@ -33,12 +33,15 @@ export default function IntelCollection() {
             <Pressable
               key={entry.key}
               onPress={() => setViewEntry(entry)}
-              style={{
-                width: 36, height: 36, borderRadius: 18,
+              style={({ pressed }) => ({
+                width: 36, height: 36,
+                borderRadius: theme.pixel.radiusRound,
                 borderWidth: theme.pixel.border, borderColor: theme.colors.ink,
                 backgroundColor: theme.colors.panel,
                 alignItems: "center", justifyContent: "center",
-              }}
+                boxShadow: pressed ? "0px 0px 0px transparent" : `${theme.pixel.shadow}px ${theme.pixel.shadow}px 0px ${theme.colors.ink}`,
+                transform: pressed ? [{ translateX: theme.pixel.shadow }, { translateY: theme.pixel.shadow }] : [],
+              })}
             >
               <Text style={{ fontSize: 18 }}>{entry.emoji}</Text>
             </Pressable>

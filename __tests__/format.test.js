@@ -1,4 +1,4 @@
-const { won, coinPrice, ratioPct } = require("../src/utils/format");
+const { won, coinPrice, ratioPct, compactCount } = require("../src/utils/format");
 
 test("won: 정수 금액은 그대로 원화 표기", () => {
   expect(won(1234567)).toBe("1,234,567원");
@@ -34,4 +34,17 @@ test("ratioPct: 소수 첫째 자리까지 퍼센트로 표기", () => {
 });
 test("ratioPct: 반올림하면 0.0%가 되는 극소 보유는 <0.1%로 표기", () => {
   expect(ratioPct(0.0001)).toBe("<0.1%");
+});
+
+test("compactCount: 큰 수량은 K/M/B로 축약하고 후행 0은 제거", () => {
+  expect(compactCount(1200)).toBe("1.2K");
+  expect(compactCount(1000)).toBe("1K");
+  expect(compactCount(1560040)).toBe("1.56M");
+  expect(compactCount(5000000)).toBe("5M");
+  expect(compactCount(20000000)).toBe("20M");
+  expect(compactCount(3000000000)).toBe("3B");
+});
+test("compactCount: 1000 미만은 null(기존 표기 유지)", () => {
+  expect(compactCount(999)).toBe(null);
+  expect(compactCount(0)).toBe(null);
 });

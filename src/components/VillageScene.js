@@ -21,7 +21,7 @@ export const GROUND_RATIO = 0.62; // 하늘:잔디 = 38:62, 웹 스케치와 동
 
 // 마을 씬: 하늘(날씨에 따라 톤 변화) + 잔디 바닥. 정원(GardenScene)의 세로 레일과 달리
 // 바닥 위에서 주인공/펫이 자유롭게 배회하는 컨테이너 역할만 한다.
-export default function VillageScene({ width, height, weather, children }) {
+export default function VillageScene({ width, height, weather, skyOverlay, children }) {
   const isRainy = weather.key === "rain" || weather.key === "storm";
   const groundHeight = height * GROUND_RATIO;
   const skyColors = SKY_GRADIENT[weather.key] || SKY_GRADIENT.sunny;
@@ -38,6 +38,8 @@ export default function VillageScene({ width, height, weather, children }) {
       }}
     >
       <LinearGradient colors={skyColors} style={{ position: "absolute", left: 0, right: 0, top: 0, height }} />
+      {/* 해·먹구름 등 날씨 아이콘은 흘러가는 배경 구름보다 먼저 그려 구름이 그 앞을 지나가게 한다. */}
+      {skyOverlay}
       <BackgroundClouds />
       <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: groundHeight }}>
         <LinearGradient colors={grassColors} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />

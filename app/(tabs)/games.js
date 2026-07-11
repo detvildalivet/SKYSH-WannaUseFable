@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ScrollView, View, Text, Image } from "react-native";
+import { useRouter } from "expo-router";
 import { useMiniGame } from "../../src/context/MiniGameContext";
 import { useIntel } from "../../src/context/IntelContext";
 import { useTicker } from "../../src/hooks/useTicker";
@@ -8,7 +9,6 @@ import { MAX_TRIES } from "../../src/utils/wordle";
 import { ALL_MARKETS } from "../../src/data/coins";
 import PixelFrame from "../../src/components/PixelFrame";
 import PixelButton from "../../src/components/PixelButton";
-import WordleModal from "../../src/components/WordleModal";
 import PredictModal from "../../src/components/PredictModal";
 import IntelModal from "../../src/components/IntelModal";
 import theme from "../../src/theme";
@@ -33,9 +33,9 @@ function wordleStatus(wordle) {
 const SLOT_LABEL = { am: "오전", pm: "오후" };
 
 export default function Games() {
+  const router = useRouter();
   const { ready, points, wordle, predict, resolvePending, resetToday } = useMiniGame();
   const { ready: intelReady, rank: intelRank, points: intelPoints, readToday: intelReadToday } = useIntel();
-  const [wordleOpen, setWordleOpen] = useState(false);
   const [predictOpen, setPredictOpen] = useState(false);
   const [intelOpen, setIntelOpen] = useState(false);
   const { prices } = useTicker(ALL_MARKETS);
@@ -70,7 +70,7 @@ export default function Games() {
         </Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: ws.color, includeFontPadding: false }}>{ws.text}</Text>
-          <PixelButton title="플레이" onPress={() => setWordleOpen(true)} color={theme.colors.brand} small />
+          <PixelButton title="플레이" onPress={() => router.push("/wordle")} color={theme.colors.brand} small />
         </View>
       </PixelFrame>
 
@@ -82,7 +82,7 @@ export default function Games() {
           오전/오후 하루 2회, 대장주의 등락을 예측하고 연승을 쌓아보세요.
         </Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: round && round.resolved ? theme.colors.sub : theme.colors.warn, includeFontPadding: false }}>
+          <Text numberOfLines={1} style={{ flex: 1, marginRight: theme.spacing.sm, fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: round && round.resolved ? theme.colors.sub : theme.colors.warn, includeFontPadding: false }}>
             {slotStatusText} · 연승 {predict.streak}
           </Text>
           <PixelButton title="플레이" onPress={() => setPredictOpen(true)} color={theme.colors.brand} small />
@@ -100,7 +100,7 @@ export default function Games() {
           하루 한 번, 코인과 투자에 대한 첩보를 확인하고 정보력을 쌓으세요.
         </Text>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
+          <Text numberOfLines={1} style={{ flex: 1, marginRight: theme.spacing.sm, fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
             {intelRank?.label} · 정보력 {intelPoints}P{intelReadToday ? " · 오늘 완료 ✓" : ""}
           </Text>
           <PixelButton title="플레이" onPress={() => setIntelOpen(true)} color={theme.colors.brand} small />
@@ -114,7 +114,6 @@ export default function Games() {
         <PixelButton title="데모: 오늘 기록 초기화" onPress={resetToday} color={theme.colors.border} textColor={theme.colors.text} small />
       </Card>
 
-      <WordleModal visible={wordleOpen} onClose={() => setWordleOpen(false)} />
       <PredictModal visible={predictOpen} onClose={() => setPredictOpen(false)} />
       <IntelModal visible={intelOpen} onClose={() => setIntelOpen(false)} />
     </ScrollView>

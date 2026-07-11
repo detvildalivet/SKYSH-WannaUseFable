@@ -1,5 +1,5 @@
 import { View, Text, Image, Pressable } from "react-native";
-import { pct } from "../utils/format";
+import { pct, compactCount } from "../utils/format";
 import { toDisplay } from "../utils/decimal";
 import theme from "../theme";
 
@@ -39,7 +39,7 @@ export default function MarketCard({ coin, rate, qty, onPress }) {
           {pct(rate)}
         </Text>
         <Text style={{ fontFamily: theme.font.pixel, fontSize: 10, color: theme.colors.text, marginTop: 2, includeFontPadding: false }}>
-          x {toDisplay(qty, coin.dp)}
+          x {compactCount(qty) ?? toDisplay(qty, coin.dp)}
         </Text>
       </View>
     </Pressable>

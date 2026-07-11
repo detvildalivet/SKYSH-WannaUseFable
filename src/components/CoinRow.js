@@ -15,8 +15,8 @@ export default function CoinRow({ coin, price, rate, onBuy, onSell, onInfo }) {
       style={{
         flexDirection: "row",
         alignItems: "center",
-        padding: theme.spacing.md,
-        marginBottom: theme.spacing.md,
+        padding: theme.spacing.sm,
+        marginBottom: theme.spacing.sm,
         backgroundColor: theme.colors.card,
         borderWidth: theme.pixel.border,
         borderColor: theme.colors.ink,
@@ -31,7 +31,7 @@ export default function CoinRow({ coin, price, rate, onBuy, onSell, onInfo }) {
         onPressOut={() => setPressed(false)}
         style={{ flex: 1, flexDirection: "row", alignItems: "center", minWidth: 0 }}
       >
-        <Image source={coin.sprite} style={{ width: 48, height: 48, marginRight: theme.spacing.md }} resizeMode="contain" />
+        <Image source={coin.sprite} style={{ width: 64, height: 64, marginRight: theme.spacing.md }} resizeMode="contain" />
         <View style={{ flex: 1, minWidth: 0, marginRight: theme.spacing.sm }}>
           <View style={{ flexDirection: "row", alignItems: "baseline" }}>
             <MarqueeText

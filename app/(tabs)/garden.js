@@ -1,36 +1,42 @@
 import { useEffect, useRef, useState } from "react";
-import { ScrollView, View, Text, Pressable, useWindowDimensions } from "react-native";
+import { ScrollView, View, Text, Image, Pressable, useWindowDimensions } from "react-native";
+import { useRouter } from "expo-router";
 import { useTicker } from "../../src/hooks/useTicker";
 import { useWallet } from "../../src/context/WalletContext";
 import { useMiniGame } from "../../src/context/MiniGameContext";
+import { useIntel } from "../../src/context/IntelContext";
+import { mul } from "../../src/utils/decimal";
 import { holdingRate } from "../../src/utils/wallet";
 import { slotOf, voteStats } from "../../src/utils/predict";
 import { COINS, ALL_MARKETS } from "../../src/data/coins";
-import { marketMood, marketAvg, kimchiSign, spriteSize } from "../../src/utils/market";
+import { marketAvg, kimchiSign } from "../../src/utils/market";
+import { weatherOf } from "../../src/data/weather";
+import { avatarStage } from "../../src/data/avatar";
 import { pct } from "../../src/utils/format";
 import PixelFrame from "../../src/components/PixelFrame";
-import GardenScene from "../../src/components/GardenScene";
+import VillageScene from "../../src/components/VillageScene";
+import VillageAvatar, { VILLAGE_AVATAR_SIZE } from "../../src/components/VillageAvatar";
+import VillagePet from "../../src/components/VillagePet";
+import ShopHouse, { SHOP_HOUSE_SIZE } from "../../src/components/ShopHouse";
 import Weather from "../../src/components/Weather";
-import GuideBlocks from "../../src/components/GuideBlocks";
-import Stakes from "../../src/components/Stakes";
-import Character from "../../src/components/Character";
 import CatPicnic from "../../src/components/CatPicnic";
 import BalloonWhale from "../../src/components/BalloonWhale";
 import MarketCard from "../../src/components/MarketCard";
 import CoinInfoModal from "../../src/components/CoinInfoModal";
 import PredictModal from "../../src/components/PredictModal";
+import IntelModal from "../../src/components/IntelModal";
+import IntelCollection from "../../src/components/IntelCollection";
 import ThinkingTooltip from "../../src/components/ThinkingTooltip";
 import { GLOSSARY } from "../../src/data/glossary";
 import theme from "../../src/theme";
 
+const documentIcon = require("../../assets/icons/document.png");
+
 const mewSprite = COINS.find((c) => c.market === "KRW-MEW").sprite;
 const kimpEntry = GLOSSARY.find((g) => g.term === "김프");
-// 0% 기준선의 세로 위치 비율(0=맨 위, 1=맨 아래). 가운데로 복귀.
-const BASELINE = 0.5;
-// 등락 스케일 바닥값 — 보유 코인이 전부 보합이어도 ±a% 안내선이 0으로 붕괴하지 않게 한다.
-const MIN_MAX_ABS = 0.005;
-// Character/GuideBlocks가 함께 쓰는 세로 여백. 두 파일에 각각 하드코딩하면 어긋날 수 있어 한 곳에서 관리.
-const RAIL_PAD = 18;
+const AVATAR_TOP = 16;
+const HOUSE_LEFT = 14;
+const HOUSE_TOP = -34;
 
 function HudPill({ label, value, color, onPress }) {
   const Wrapper = onPress ? Pressable : View;
@@ -42,9 +48,7 @@ function HudPill({ label, value, color, onPress }) {
   );
 }
 
-// 오늘 참여한 예측 회차의 상승/하락 투표 현황. 정원 씬 위에 겹쳐 그리면(이전 시도) 눈에 안
-// 띄고 다른 오브젝트와 부딪히니, 헤더 바로 아래에 전체 너비 배너로 독립시켜 씬보다 먼저 보이게
-// 한다. 참여 전에는 렌더하지 않는다(round가 없으면 null) — 투표해야만 나타나는 보상 정보.
+// 오늘 참여한 예측 회차의 상승/하락 투표 현황. 참여 전에는 렌더하지 않는다.
 function PredictStatusBar({ round, slot, rate, onPress }) {
   const stats = voteStats(round.day, slot, round.entryMarket, rate);
   return (
@@ -74,26 +78,52 @@ function PredictStatusBar({ round, slot, rate, onPress }) {
   );
 }
 
+// 오늘 아직 확인 안 한 첩보가 있을 때만 뜨는 배너. 확인 여부와 무관하게 게임 탭에서도
+// 다시 볼 수 있으니, 여기선 "안 봤으면 눈에 띄게"만 신경 쓴다.
+function IntelBanner({ onPress }) {
+  return (
+    <Pressable onPress={onPress} style={{ marginBottom: theme.spacing.sm }}>
+      <PixelFrame
+        color={theme.colors.panel}
+        style={{ padding: theme.spacing.sm, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <Image source={documentIcon} style={{ width: 18, height: 18, marginRight: 6 }} resizeMode="contain" />
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.text, includeFontPadding: false }}>
+            첩보가 도착했어요!
+          </Text>
+        </View>
+        <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.brand, includeFontPadding: false }}>
+          확인 ›
+        </Text>
+      </PixelFrame>
+    </Pressable>
+  );
+}
+
 export default function Garden() {
+  const router = useRouter();
   const { width, height } = useWindowDimensions();
   const { prices, rates, tickers } = useTicker(ALL_MARKETS);
   const { wallet, lastEvent, clearEvent } = useWallet();
   const { predict } = useMiniGame();
+  const { readToday: intelReadToday, todayEntry: intelToday } = useIntel();
   const [cat, setCat] = useState(false);
   const [catKey, setCatKey] = useState(0);
   const [whale, setWhale] = useState(false);
   const [detailCoin, setDetailCoin] = useState(null);
   const [showKimpInfo, setShowKimpInfo] = useState(false);
   const [predictOpen, setPredictOpen] = useState(false);
+  const [intelOpen, setIntelOpen] = useState(false);
+  const [groundSize, setGroundSize] = useState({ w: 0, h: 0 });
   const catTimer = useRef(null);
 
   useEffect(() => {
     if (!lastEvent) return;
     if (lastEvent.type === "small") {
       setCat(true);
-      setCatKey((k) => k + 1); // 매 트리거마다 CatPicnic을 새로 마운트해 애니메이션을 리셋
+      setCatKey((k) => k + 1);
       if (catTimer.current) clearTimeout(catTimer.current);
-      // CatPicnic 자체 애니메이션(onDone)과 별개로, 어떤 경우든 확실히 사라지도록 하는 안전장치
       catTimer.current = setTimeout(() => setCat(false), 4600);
     }
     if (lastEvent.type === "whale") setWhale(true);
@@ -102,37 +132,45 @@ export default function Garden() {
 
   useEffect(() => () => { if (catTimer.current) clearTimeout(catTimer.current); }, []);
 
-  // 페이지가 스크롤 가능해졌으므로 헤더/탭바 높이에 딱 맞출 필요 없이 화면 비율로 적당히 잡는다.
   const sceneW = width - theme.spacing.md * 2;
-  const sceneH = Math.min(560, Math.max(380, height * 0.5));
-  const trackTop = 64;
-  const trackHeight = sceneH - trackTop - 6;
+  const sceneH = Math.min(480, Math.max(360, height * 0.46));
 
   const owned = COINS.filter(
     (c) => wallet?.holdings[c.market] && Number(wallet.holdings[c.market].qty) > 0
   );
-  const count = owned.length;
-  const size = spriteSize(sceneW, count);
-  // 정원의 0% 기준선은 "내 매수가 대비 본전"을 뜻한다. Upbit의 signed_change_rate는
-  // 전일 종가 대비 시장 전체 등락률이라 매수 시점과 무관하므로, 레일 위치는 보유 코인의
-  // 평단가(avgBuy) 대비 현재가로 계산한 개인 손익률을 사용한다.
   const heldRates = {};
+  const values = {};
   for (const c of owned) {
-    heldRates[c.market] = holdingRate(wallet.holdings[c.market].avgBuy, prices[c.market]);
+    const holding = wallet.holdings[c.market];
+    heldRates[c.market] = holdingRate(holding.avgBuy, prices[c.market]);
+    values[c.market] = Number(mul(holding.qty, prices[c.market] || "0"));
   }
-  // 보유 코인 중 최대 변동폭 — 트랙 스케일과 ±a% 안내선이 여기에 함께 맞춰진다.
-  const maxAbs = Math.max(MIN_MAX_ABS, ...owned.map((c) => Math.abs(heldRates[c.market] || 0)));
+  const maxValue = owned.length ? Math.max(...owned.map((c) => values[c.market])) : 0;
+  const stage = avatarStage(maxValue);
 
   const avg = marketAvg(COINS.map((c) => rates[c.market] || 0));
-  const mood = marketMood(COINS.map((c) => rates[c.market] || 0));
+  const tier = weatherOf(avg);
   const usdtRate = rates["KRW-USDT"] || 0;
   const kimp = kimchiSign(usdtRate);
 
   const predictSlot = slotOf(Date.now());
   const predictRound = predict && predict[predictSlot];
 
+  const exclusions = groundSize.w > 0
+    ? [
+        { x: groundSize.w / 2, y: AVATAR_TOP + VILLAGE_AVATAR_SIZE / 2, r: 78 },
+        {
+          x: HOUSE_LEFT + SHOP_HOUSE_SIZE.width / 2,
+          y: HOUSE_TOP + SHOP_HOUSE_SIZE.height / 2,
+          r: Math.max(SHOP_HOUSE_SIZE.width, SHOP_HOUSE_SIZE.height) / 2 + 16,
+        },
+      ]
+    : [];
+
   return (
     <ScrollView style={{ backgroundColor: theme.colors.base }} contentContainerStyle={{ padding: theme.spacing.md }}>
+      {intelToday && !intelReadToday && <IntelBanner onPress={() => setIntelOpen(true)} />}
+
       {predictRound && (
         <PredictStatusBar
           round={predictRound}
@@ -142,44 +180,41 @@ export default function Garden() {
         />
       )}
 
+      <IntelCollection />
+
       <View style={{ width: sceneW }}>
-        <GardenScene height={sceneH} mood={mood}>
-          <GuideBlocks
-            trackTop={trackTop}
-            trackHeight={trackHeight}
-            baseline={BASELINE}
-            maxAbs={maxAbs}
-            size={size}
-            pad={RAIL_PAD}
-          />
-          <Weather mood={mood} kimp={kimp} size={{ width: sceneW, height: sceneH }} />
+        <VillageScene width={sceneW} height={sceneH} weather={tier}>
+          <View
+            style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
+            onLayout={(e) => setGroundSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+          >
+            <View style={{ position: "absolute", left: HOUSE_LEFT, top: HOUSE_TOP }}>
+              <ShopHouse onPress={() => router.push("/(tabs)/shop")} />
+            </View>
+            <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: AVATAR_TOP, alignItems: "center" }}>
+              <VillageAvatar stage={stage} />
+            </View>
+            {groundSize.w > 0 &&
+              owned.map((coin) => (
+                <VillagePet
+                  key={coin.market}
+                  coin={coin}
+                  value={values[coin.market] || 0}
+                  boundsWidth={groundSize.w}
+                  boundsHeight={groundSize.h}
+                  exclusions={exclusions}
+                  onPress={() => setDetailCoin(coin)}
+                />
+              ))}
+          </View>
+        </VillageScene>
 
-          <Stakes count={count} sceneWidth={sceneW} size={size} trackTop={0} groundTop={sceneH} />
-
-          {owned.map((coin, i) => (
-            <Character
-              key={coin.market}
-              coin={coin}
-              rate={heldRates[coin.market] || 0}
-              index={i}
-              count={count}
-              sceneWidth={sceneW}
-              trackTop={trackTop}
-              trackHeight={trackHeight}
-              size={size}
-              baseline={BASELINE}
-              maxAbs={maxAbs}
-              pad={RAIL_PAD}
-              onPress={() => setDetailCoin(coin)}
-            />
-          ))}
-
-          {cat && <CatPicnic key={catKey} width={sceneW} railTop={sceneH - 40} sprite={mewSprite} onDone={() => setCat(false)} />}
-          {whale && <BalloonWhale width={sceneW} onDone={() => setWhale(false)} />}
-        </GardenScene>
+        <Weather tier={tier} size={{ width: sceneW, height: sceneH }} />
+        {cat && <CatPicnic key={catKey} width={sceneW} railTop={sceneH - 40} sprite={mewSprite} onDone={() => setCat(false)} />}
+        {whale && <BalloonWhale width={sceneW} onDone={() => setWhale(false)} />}
       </View>
 
-      {/* 시장 평균 · 김프 — 박스 없이 표시. 김프는 눌러서 용어 설명(상점 코인 용어 재사용) */}
+      {/* 시장 평균 · 김프 — 김프는 눌러서 용어 설명 */}
       <View style={{ flexDirection: "row", marginTop: theme.spacing.sm, gap: theme.spacing.lg }}>
         <HudPill label="시장 평균" value={pct(avg)} color={avg >= 0 ? theme.colors.up : theme.colors.down} />
         <HudPill label="김프" value={pct(usdtRate)} color={usdtRate >= 0 ? theme.colors.up : theme.colors.down} onPress={() => setShowKimpInfo(true)} />
@@ -192,13 +227,16 @@ export default function Garden() {
         onClose={() => setShowKimpInfo(false)}
       />
 
+      {/* 경계선 — 마을 씬과 코인 정보 목록을 자연스럽게 구분 */}
+      <View style={{ height: 3, backgroundColor: theme.colors.ink, marginTop: theme.spacing.lg, borderRadius: 2 }} />
+
       {/* 코인 정보 그리드 */}
       <Text
         style={{
           fontFamily: theme.font.pixel,
           fontSize: theme.size.sm,
           color: theme.colors.sub,
-          marginTop: theme.spacing.lg,
+          marginTop: theme.spacing.md,
           marginBottom: theme.spacing.sm,
           includeFontPadding: false,
         }}
@@ -226,6 +264,7 @@ export default function Garden() {
       />
 
       <PredictModal visible={predictOpen} onClose={() => setPredictOpen(false)} />
+      <IntelModal visible={intelOpen} onClose={() => setIntelOpen(false)} />
     </ScrollView>
   );
 }

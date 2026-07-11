@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { ScrollView, View, Text } from "react-native";
+import { ScrollView, View, Text, Image } from "react-native";
 import { useMiniGame } from "../../src/context/MiniGameContext";
+import { useIntel } from "../../src/context/IntelContext";
 import { useTicker } from "../../src/hooks/useTicker";
 import { slotOf } from "../../src/utils/predict";
 import { MAX_TRIES } from "../../src/utils/wordle";
@@ -9,7 +10,10 @@ import PixelFrame from "../../src/components/PixelFrame";
 import PixelButton from "../../src/components/PixelButton";
 import WordleModal from "../../src/components/WordleModal";
 import PredictModal from "../../src/components/PredictModal";
+import IntelModal from "../../src/components/IntelModal";
 import theme from "../../src/theme";
+
+const documentIcon = require("../../assets/icons/document.png");
 
 function Card({ children }) {
   return (
@@ -30,8 +34,10 @@ const SLOT_LABEL = { am: "오전", pm: "오후" };
 
 export default function Games() {
   const { ready, points, wordle, predict, resolvePending, resetToday } = useMiniGame();
+  const { ready: intelReady, rank: intelRank, points: intelPoints, readToday: intelReadToday } = useIntel();
   const [wordleOpen, setWordleOpen] = useState(false);
   const [predictOpen, setPredictOpen] = useState(false);
+  const [intelOpen, setIntelOpen] = useState(false);
   const { prices } = useTicker(ALL_MARKETS);
 
   // 예측 게임 탭을 열 때마다 정산 시각이 지난 회차가 있으면 그때의 최신가로 정산한다.
@@ -39,7 +45,7 @@ export default function Games() {
     resolvePending(prices);
   }, [prices]);
 
-  if (!ready || !wordle || !predict) return null;
+  if (!ready || !wordle || !predict || !intelReady) return null;
 
   const ws = wordleStatus(wordle);
   const slot = slotOf(Date.now());
@@ -83,6 +89,24 @@ export default function Games() {
         </View>
       </PixelFrame>
 
+      <PixelFrame style={{ padding: theme.spacing.lg, marginBottom: theme.spacing.md }}>
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 4 }}>
+          <Image source={documentIcon} style={{ width: 18, height: 18, marginRight: 6 }} resizeMode="contain" />
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.md, color: theme.colors.text, includeFontPadding: false }}>
+            첩보 수집
+          </Text>
+        </View>
+        <Text style={{ fontFamily: theme.font.regular, color: theme.colors.sub, marginBottom: theme.spacing.md }}>
+          하루 한 번, 코인과 투자에 대한 첩보를 확인하고 정보력을 쌓으세요.
+        </Text>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <Text style={{ fontFamily: theme.font.pixel, fontSize: theme.size.sm, color: theme.colors.sub, includeFontPadding: false }}>
+            {intelRank?.label} · 정보력 {intelPoints}P{intelReadToday ? " · 오늘 완료 ✓" : ""}
+          </Text>
+          <PixelButton title="플레이" onPress={() => setIntelOpen(true)} color={theme.colors.brand} small />
+        </View>
+      </PixelFrame>
+
       <Card>
         <Text style={{ fontFamily: theme.font.regular, color: theme.colors.sub, marginBottom: theme.spacing.sm }}>
           데모용: 오늘의 플레이 잠금만 초기화합니다(포인트·연승은 유지).
@@ -92,6 +116,7 @@ export default function Games() {
 
       <WordleModal visible={wordleOpen} onClose={() => setWordleOpen(false)} />
       <PredictModal visible={predictOpen} onClose={() => setPredictOpen(false)} />
+      <IntelModal visible={intelOpen} onClose={() => setIntelOpen(false)} />
     </ScrollView>
   );
 }

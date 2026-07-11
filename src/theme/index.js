@@ -1,6 +1,6 @@
 export const theme = {
   colors: {
-    grass: "#7EC850", grassDark: "#5BA83A", sky: "#9BDBFF", skyDark: "#3B4A66",
+    grass: "#7EC850", grassDark: "#5BA83A", sky: "#9BDBFF", skyOvercast: "#B9C3CE", skyDark: "#3B4A66",
     rail: "#9B6B3E", railDark: "#6E4A28", brand: "#093687",
     up: "#E8412F", down: "#1466D6", card: "#FFFFFF", text: "#20232A",
     sub: "#6B7280", border: "#E5E7EB", warn: "#E58A00",

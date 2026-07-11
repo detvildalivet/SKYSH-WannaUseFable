@@ -5,6 +5,7 @@ import { AuthProvider } from "../src/context/AuthContext";
 import { WalletProvider } from "../src/context/WalletContext";
 import { LeagueProvider } from "../src/context/LeagueContext";
 import { MiniGameProvider } from "../src/context/MiniGameContext";
+import { IntelProvider } from "../src/context/IntelContext";
 import Loading from "../src/components/Loading";
 
 export default function RootLayout() {
@@ -20,7 +21,9 @@ export default function RootLayout() {
         <WalletProvider>
           <LeagueProvider>
             <MiniGameProvider>
-              <Stack screenOptions={{ headerShown: false }} />
+              <IntelProvider>
+                <Stack screenOptions={{ headerShown: false }} />
+              </IntelProvider>
             </MiniGameProvider>
           </LeagueProvider>
         </WalletProvider>

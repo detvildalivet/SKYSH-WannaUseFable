@@ -43,6 +43,7 @@ export default function Shop() {
         price={modal ? (prices[modal.coin.market] || "0") : "0"}
         holdingQty={modal && wallet?.holdings[modal.coin.market]?.qty}
         cashKRW={wallet?.cashKRW || "0"}
+        offline={offline}
         onClose={() => setModal(null)}
         onConfirm={onConfirm}
       />
